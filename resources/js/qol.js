@@ -24,6 +24,9 @@ function instantFilters() {
             '[data-filter-disclosure]'
         );
 
+        // Identify controls that should regain focus
+        // after the filter form reloads the page.
+
         const canRestoreFocus = (control) => {
 
             if (!(control instanceof Element)) {
@@ -32,8 +35,11 @@ function instantFilters() {
 
             return control.matches('[data-filter-search]')
                 || (
-                    disclosure?.contains(control)
-                    && control.matches('select')
+                    control.matches('select')
+                    && (
+                        disclosure?.contains(control)
+                        || control.id === 'reservation-status'
+                    )
                 );
 
         };

@@ -1,62 +1,128 @@
 
 @php
     $u = auth()->user();
+
     $isManager = $u->hasRole(\App\Enums\Role::LabManager);
     $isHead = $u->hasRole(\App\Enums\Role::DepartmentHead);
+
     $links = [];
 
     if (! $u->hasRole(\App\Enums\Role::SecurityAuditor)) {
         if (! $isHead) {
-            $links[] = ['Dashboard', route('dashboard'), 'dashboard'];
+            $links[] = [
+                'Dashboard',
+                route('dashboard'),
+                'dashboard'
+            ];
         }
 
-        $links[] = ['Equipment', route('equipment.index'), 'equipment.*'];
+        $links[] = [
+            'Equipment',
+            route('equipment.index'),
+            'equipment.*'
+        ];
     }
 
     if ($u->isBorrower()) {
-        $links[] = ['My Reservations', route('reservations.index'), 'reservations.index|reservations.show'];
+        $links[] = [
+            'My Reservations',
+            route('reservations.index'),
+            'reservations.index|reservations.show'
+        ];
 
-        $links[] = ['Required Documents', route('documents.checklist'), 'documents.checklist'];
+        $links[] = [
+            'Required Documents',
+            route('documents.checklist'),
+            'documents.checklist'
+        ];
 
         if (Route::has('wishlist.index')) {
-            $links[] = ['Wishlist', route('wishlist.index'), 'wishlist.*'];
+            $links[] = [
+                'Wishlist',
+                route('wishlist.index'),
+                'wishlist.*'
+            ];
         }
     }
 
     if ($isManager) {
-        $links[] = ['Reservation Queue', route('reservations.queue'), 'reservations.queue'];
+        $links[] = [
+            'Reservation Queue',
+            route('reservations.queue'),
+            'reservations.queue'
+        ];
 
         if (Route::has('reservations.counter')) {
-            $links[] = ['Handover counter', route('reservations.counter'), 'reservations.counter*'];
+            $links[] = [
+                'Handover counter',
+                route('reservations.counter'),
+                'reservations.counter*'
+            ];
         }
 
-        $links[] = ['Maintenance', route('maintenance.index'), 'maintenance.*'];
+        $links[] = [
+            'Maintenance',
+            route('maintenance.index'),
+            'maintenance.*'
+        ];
     }
 
     if ($isManager || $isHead) {
-        $links[] = ['Tags', route('tags.index'), 'tags.*'];
+        $links[] = [
+            'Tags',
+            route('tags.index'),
+            'tags.*'
+        ];
 
         if (Route::has('equipment.tools.index')) {
-            $links[] = ['Equipment tools', route('equipment.tools.index'), 'equipment.tools.*'];
+            $links[] = [
+                'Equipment tools',
+                route('equipment.tools.index'),
+                'equipment.tools.*'
+            ];
         }
 
         if (Route::has('lab-closures.index')) {
-            $links[] = ['Lab closures', route('lab-closures.index'), 'lab-closures.*'];
+            $links[] = [
+                'Lab closures',
+                route('lab-closures.index'),
+                'lab-closures.*'
+            ];
         }
     }
 
     if ($isHead) {
-        $links[] = ['Department', route('department.index'), 'department.index|department.breakdowns'];
+        $links[] = [
+            'Department',
+            route('department.index'),
+            'department.index|department.breakdowns'
+        ];
 
-        $links[] = ['Users and Roles', route('department.users'), 'department.users'];
+        $links[] = [
+            'Users and Roles',
+            route('department.users'),
+            'department.users'
+        ];
 
-        $links[] = ['Laboratories', route('department.labs.index'), 'department.labs.*'];
+        $links[] = [
+            'Laboratories',
+            route('department.labs.index'),
+            'department.labs.*'
+        ];
 
-        $links[] = ['Maintenance', route('maintenance.index'), 'maintenance.*'];
+        $links[] = [
+            'Maintenance',
+            route('maintenance.index'),
+            'maintenance.*'
+        ];
     }
 
     if (Route::has('activities.index')) {
-        $links[] = ['Activity history', route('activities.index'), 'activities.*'];
+        $links[] = [
+            'Activity history',
+            route('activities.index'),
+            'activities.*'
+        ];
     }
 
     $icons = [
@@ -100,6 +166,7 @@
 @endphp
 
 {{-- Mobile backdrop --}}
+
 <div
     x-show="sidebar"
     x-cloak
@@ -109,29 +176,29 @@
 </div>
 
 {{-- Main sidebar --}}
+
 <aside
     :data-open="sidebar.toString()"
-    class="workspace-sidebar invisible fixed inset-y-0 left-0 z-50 flex max-w-full -translate-x-full flex-col bg-[#111e34] text-white motion-safe:transition-transform motion-safe:duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 lg:visible lg:sticky lg:translate-x-0 print:hidden">
+    class="workspace-sidebar invisible fixed inset-y-0 left-0 z-50 flex w-60 max-w-full -translate-x-full flex-col bg-[#111e34] text-white motion-safe:transition-transform motion-safe:duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 lg:visible lg:sticky lg:top-0 lg:col-start-1 lg:row-start-1 lg:h-screen lg:w-full lg:translate-x-0 print:hidden">
 
     {{-- Application branding --}}
-    <div class="flex min-h-20 items-center justify-between gap-2 border-b border-white/10 px-4">
 
-        <a
-            href="{{ route('dashboard') }}"
-            class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg">
+    <div class="flex min-h-20 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
 
-            <span
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white"
-                aria-hidden="true">
+        <a href="{{ route('dashboard') }}"
+           class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg">
 
-                <svg
-                    class="h-6 w-6"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white"
+                  aria-hidden="true">
+
+                <svg class="h-6 w-6"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     focusable="false">
 
                     <path d="M12 3 3 8l9 5 9-5-9-5z"/>
                     <path d="M3 8v8l9 5 9-5V8"/>
@@ -142,6 +209,7 @@
             </span>
 
             <span class="min-w-0">
+
                 <span class="block text-base font-bold tracking-tight">
                     Equip Me Maybe
                 </span>
@@ -149,11 +217,13 @@
                 <span class="block text-xs text-slate-300">
                     Equipment Management
                 </span>
+
             </span>
 
         </a>
 
         {{-- Close mobile navigation --}}
+
         <button
             type="button"
             x-ref="closeMenu"
@@ -161,14 +231,14 @@
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-500 hover:bg-white/10 lg:hidden"
             aria-label="Close navigation">
 
-            <svg
-                class="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true">
+            <svg class="h-5 w-5"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 aria-hidden="true"
+                 focusable="false">
 
                 <path d="M6 6l12 12M18 6 6 18"/>
 
@@ -179,23 +249,23 @@
     </div>
 
     {{-- Sidebar content --}}
-    <div
-        id="workspace-navigation"
-        class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain p-4">
+
+    <div id="workspace-navigation"
+         class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain p-4">
 
         {{-- Navigation heading --}}
-        <p
-            class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-300"
-            aria-hidden="true">
+
+        <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-300"
+           aria-hidden="true">
 
             Workspace
 
         </p>
 
         {{-- Role-based navigation --}}
-        <nav
-            aria-label="Main navigation"
-            class="space-y-1.5 pb-6">
+
+        <nav aria-label="Main navigation"
+             class="space-y-1.5 pb-6">
 
             @foreach ($links as [$label, $url, $pattern])
 
@@ -205,38 +275,40 @@
                     );
                 @endphp
 
-                <a
-                    href="{{ $url }}"
-                    @if ($active)
-                        aria-current="page"
-                    @endif
-                    class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold {{ $active ? 'bg-blue-700 text-white' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <a href="{{ $url }}"
+                   @if ($active)
+                       aria-current="page"
+                   @endif
+                   class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold {{ $active ? 'bg-blue-700 text-white' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
 
                     {{-- Decorative navigation icon --}}
-                    <svg
-                        class="h-5 w-5 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                        focusable="false">
+
+                    <svg class="h-5 w-5 shrink-0"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.75"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true"
+                         focusable="false">
 
                         <path d="{{ $icons[$label] ?? 'M4 4h16v16H4z' }}"/>
 
                     </svg>
 
                     <span class="min-w-0 flex-1 break-words">
+
                         {{ $label }}
+
                     </span>
 
                     @if ($active)
-                        <span
-                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-200"
-                            aria-hidden="true">
+
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-200"
+                              aria-hidden="true">
                         </span>
+
                     @endif
 
                 </a>
@@ -246,35 +318,44 @@
         </nav>
 
         {{-- Account section --}}
+
         <div class="mt-auto border-t border-white/15 pt-4">
 
-            <p
-                class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-300"
-                aria-hidden="true">
+            <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-300"
+               aria-hidden="true">
 
                 Account
 
             </p>
 
             {{-- User profile card --}}
-            <div class="mb-3 flex items-center gap-3 rounded-xl bg-white/5 p-3">
 
-                <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white"
-                    aria-hidden="true">
+            <div class="mb-3 flex min-w-0 items-center gap-3 rounded-xl bg-white/5 p-3">
+
+                {{-- Accessible user initials avatar --}}
+
+                <div role="img"
+                     aria-label="{{ $u->name }} initials avatar"
+                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white">
 
                     {{ $initials }}
 
                 </div>
 
-                <div class="min-w-0">
+                {{-- User name and role --}}
 
-                    <p class="break-words text-sm font-semibold text-white">
+                <div class="min-w-0 flex-1">
+
+                    <p class="break-words text-sm font-semibold leading-snug text-white">
+
                         {{ $u->name }}
+
                     </p>
 
-                    <p class="mt-0.5 text-xs text-slate-300">
+                    <p class="mt-1 break-words text-xs leading-snug text-slate-300">
+
                         {{ $u->role->label() }}
+
                     </p>
 
                 </div>
@@ -282,22 +363,22 @@
             </div>
 
             {{-- Profile link --}}
-            <a
-                href="{{ route('profile.edit') }}"
-                @if (request()->routeIs('profile.*'))
-                    aria-current="page"
-                @endif
-                class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm hover:bg-white/10 {{ request()->routeIs('profile.*') ? 'bg-blue-700 text-white' : 'text-slate-200' }}">
 
-                <svg
-                    class="h-5 w-5 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true">
+            <a href="{{ route('profile.edit') }}"
+               @if (request()->routeIs('profile.*'))
+                   aria-current="page"
+               @endif
+               class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm hover:bg-white/10 {{ request()->routeIs('profile.*') ? 'bg-blue-700 text-white' : 'text-slate-200' }}">
+
+                <svg class="h-5 w-5 shrink-0"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.75"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true"
+                     focusable="false">
 
                     <circle cx="12" cy="8" r="4"/>
                     <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
@@ -309,25 +390,24 @@
             </a>
 
             {{-- Logout --}}
-            <form
-                method="POST"
-                action="{{ route('logout') }}">
+
+            <form method="POST"
+                  action="{{ route('logout') }}">
 
                 @csrf
 
-                <button
-                    type="submit"
-                    class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-200 hover:bg-red-500/10 hover:text-red-300">
+                <button type="submit"
+                        class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-200 hover:bg-red-500/10 hover:text-red-300">
 
-                    <svg
-                        class="h-5 w-5 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true">
+                    <svg class="h-5 w-5 shrink-0"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.75"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true"
+                         focusable="false">
 
                         <path d="M10 17l5-5-5-5"/>
                         <path d="M15 12H3"/>

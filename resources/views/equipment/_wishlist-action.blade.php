@@ -1,6 +1,7 @@
 
 <form method="POST"
-      action="{{ route($wishlisted ? 'wishlist.destroy' : 'wishlist.store', $item) }}">
+      action="{{ route($wishlisted ? 'wishlist.destroy' : 'wishlist.store', $item) }}"
+      class="catalog-wishlist-form">
 
     @csrf
 
@@ -9,7 +10,8 @@
     @endif
 
     <button type="submit"
-            class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold {{ $wishlisted ? 'text-red-700' : 'text-blue-700' }} hover:bg-slate-100"
+            data-wishlisted="{{ $wishlisted ? 'true' : 'false' }}"
+            class="catalog-wishlist-button inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold"
             aria-label="{{ $wishlisted
                 ? 'Remove from wishlist: '.$item->name
                 : 'Save to wishlist: '.$item->name }}">
@@ -29,7 +31,9 @@
         </svg>
 
         <span>
+
             {{ $wishlisted ? 'Remove from wishlist' : 'Save to wishlist' }}
+
         </span>
 
     </button>
