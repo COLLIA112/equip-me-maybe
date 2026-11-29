@@ -1,48 +1,263 @@
-<section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
-        </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
-        </p>
+<section aria-labelledby="profile-password-heading">
+
+    <header class="mb-6 flex items-start gap-4">
+
+        <span class="profile-security-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+              aria-hidden="true">
+
+            <svg class="h-6 w-6"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.75"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7L12 3z"/>
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+
+        </span>
+
+        <div class="min-w-0">
+
+            <h2 id="profile-password-heading"
+                class="text-xl font-bold text-slate-950">
+
+                {{ __('Update Password') }}
+
+            </h2>
+
+            <p class="mt-1 text-sm leading-relaxed text-slate-600">
+
+                {{ __('Ensure your account is using a long, random password to stay secure.') }}
+
+            </p>
+
+        </div>
+
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+    {{-- Security guidance --}}
+
+    <div class="profile-security-notice mb-5 flex items-start gap-3 rounded-xl border p-4">
+
+        <svg class="h-5 w-5 shrink-0"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.75"
+             stroke-linecap="round"
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5 M12 8h.01"/>
+
+        </svg>
+
+        <div class="min-w-0">
+
+            <p class="text-sm font-bold">
+
+                Keep your account secure
+
+            </p>
+
+            <p class="mt-1 text-sm leading-relaxed">
+
+                Use a strong, unique password that you do not use on other websites.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <form method="post"
+          action="{{ route('password.update') }}"
+          class="space-y-5">
+
         @csrf
         @method('put')
 
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
-        </div>
+        @foreach ([
+            [
+                'id' => 'update_password_current_password',
+                'name' => 'current_password',
+                'label' => 'Current Password',
+                'autocomplete' => 'current-password',
+                'placeholder' => 'Enter your current password',
+            ],
+            [
+                'id' => 'update_password_password',
+                'name' => 'password',
+                'label' => 'New Password',
+                'autocomplete' => 'new-password',
+                'placeholder' => 'Enter your new password',
+            ],
+            [
+                'id' => 'update_password_password_confirmation',
+                'name' => 'password_confirmation',
+                'label' => 'Confirm Password',
+                'autocomplete' => 'new-password',
+                'placeholder' => 'Confirm your new password',
+            ],
+        ] as $field)
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
-        </div>
+            <div x-data="{ showPassword: false }"
+                 class="profile-field-panel rounded-xl border p-4 sm:p-5">
 
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
-        </div>
+                <label for="{{ $field['id'] }}"
+                       class="block text-sm font-semibold">
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+                    {{ __($field['label']) }}
+
+                </label>
+
+                <div class="relative mt-2">
+
+                    <svg class="profile-input-icon pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.75"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <rect x="4" y="10"
+                              width="16" height="11"
+                              rx="2"/>
+
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                        <path d="M12 14v3"/>
+
+                    </svg>
+
+                    <input id="{{ $field['id'] }}"
+                           name="{{ $field['name'] }}"
+                           type="password"
+                           :type="showPassword ? 'text' : 'password'"
+                           autocomplete="{{ $field['autocomplete'] }}"
+                           placeholder="{{ $field['placeholder'] }}"
+                           @if ($errors->updatePassword->has($field['name']))
+                               aria-invalid="true"
+                               aria-describedby="{{ $field['id'] }}-error"
+                           @endif
+                           class="profile-input profile-password-input block w-full">
+
+                    <button type="button"
+                            x-cloak
+                            @click="showPassword = !showPassword"
+                            :aria-label="showPassword ? 'Hide {{ strtolower($field['label']) }}' : 'Show {{ strtolower($field['label']) }}'"
+                            aria-controls="{{ $field['id'] }}"
+                            class="profile-password-toggle">
+
+                        <svg x-show="!showPassword"
+                             class="h-5 w-5"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.75"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <svg x-show="showPassword"
+                             class="h-5 w-5"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.75"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M3 3l18 18"/>
+                            <path d="M10 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 4"/>
+                            <path d="M6 6C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5-1.5"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                @if ($errors->updatePassword->has($field['name']))
+
+                    <div id="{{ $field['id'] }}-error"
+                         role="alert">
+
+                        <x-input-error
+                            :messages="$errors->updatePassword->get($field['name'])"
+                            class="mt-2"
+                        />
+
+                    </div>
+
+                @endif
+
+            </div>
+
+        @endforeach
+
+        <div class="profile-form-footer flex flex-wrap items-center gap-4 border-t pt-5">
+
+            <button type="submit"
+                    class="profile-save-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white">
+
+                <svg class="h-5 w-5 shrink-0"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.75"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7L12 3z"/>
+                    <path d="m8 12 3 3 5-6"/>
+
+                </svg>
+
+                {{ __('Save') }}
+
+            </button>
 
             @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+
+                <span role="status"
+                      class="profile-success-message inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold">
+
+                    <svg class="h-5 w-5 shrink-0"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="m8 12 3 3 5-6"/>
+
+                    </svg>
+
+                    {{ __('Saved.') }}
+
+                </span>
+
             @endif
+
         </div>
+
     </form>
+
 </section>

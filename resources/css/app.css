@@ -1,17 +1,55 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================
+   EQUIP ME MAYBE - GLOBAL DESIGN SYSTEM
+   ========================================= */
+
+:root {
+    --ui-background: #f1f5f9;
+    --ui-surface: #ffffff;
+    --ui-border: #cbd5e1;
+    --ui-text: #0f172a;
+    --ui-muted: #475569;
+    --ui-primary: #1d4ed8;
+    --ui-focus: #1d4ed8;
+    --ui-sidebar: #111e34;
+    --ui-radius: 12px;
+    --ui-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+html.dark {
+    color-scheme: dark;
+
+    --ui-background: #0f172a;
+    --ui-surface: #1e293b;
+    --ui-border: #475569;
+    --ui-text: #f8fafc;
+    --ui-muted: #cbd5e1;
+    --ui-primary: #2563eb;
+    --ui-focus: #93c5fd;
+    --ui-sidebar: #111e34;
+    --ui-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* =========================================
+   BASE STYLES AND ACCESSIBILITY
+   ========================================= */
+
 @layer base {
-    [x-cloak] { display: none !important; }
+    [x-cloak] {
+        display: none !important;
+    }
 
     :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-        outline: 2px solid #2563eb;
+        outline: 3px solid var(--ui-focus);
         outline-offset: 3px;
     }
 
     aside :is(a, button):focus-visible {
-        outline-color: #93c5fd;
+        outline-color: #bfdbfe;
     }
 
     button:disabled,
@@ -24,11 +62,14 @@
         pointer-events: none;
     }
 
-    th, td {
+    th,
+    td {
         overflow-wrap: anywhere;
     }
 
-    input, select, textarea {
+    input,
+    select,
+    textarea {
         max-width: 100%;
     }
 
@@ -37,72 +78,224 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             scroll-behavior: auto !important;
             animation-duration: 0.01ms !important;
             transition-duration: 0.01ms !important;
         }
     }
 
-    html.dark { color-scheme: dark; }
-    html.dark body { background-color: #0f172a; color: #e2e8f0; }
+    /* Dark theme compatibility */
 
-    /* Keep existing reusable Blade components readable in the saved dark theme. */
-    html.dark :is(.bg-white, .bg-slate-50, .bg-gray-50) { background-color: #111c30; }
-    html.dark :is(.bg-slate-100, .bg-gray-100, .bg-gray-200) { background-color: #1e293b; }
-    html.dark :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800, .text-gray-700) { color: #f1f5f9; }
-    html.dark :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500) { color: #cbd5e1; }
-    html.dark :is(.text-blue-600, .text-blue-700) { color: #93c5fd; }
-    html.dark :is(.border-slate-200, .border-slate-300, .border-gray-200, .border-gray-300) { border-color: #475569; }
-    html.dark :is(input, select, textarea) { background-color: #172338; color: #f1f5f9; border-color: #64748b; }
-    html.dark :is(input, textarea)::placeholder { color: #94a3b8; }
-    html.dark :is(.hover\:bg-slate-50, .hover\:bg-slate-100, .hover\:bg-gray-100):hover { background-color: #273449; }
-    html.dark .bg-green-50 { background-color: #14352b; }
-    html.dark .bg-red-50 { background-color: #421e29; }
-    html.dark .bg-blue-50 { background-color: #142f50; }
-    html.dark .bg-amber-50 { background-color: #3a2b16; }
-    html.dark :is(.text-green-700, .text-green-800, .text-green-900, .text-emerald-700, .text-emerald-800, .text-emerald-900) { color: #86efac; }
-    html.dark :is(.text-red-600, .text-red-700, .text-red-800, .text-red-900) { color: #fca5a5; }
-    html.dark :is(.text-orange-700, .text-orange-800, .text-orange-900, .text-amber-700, .text-amber-800, .text-amber-900) { color: #fcd34d; }
-    /* Status badges retain their semantic colors and sufficient contrast. */
-    html.dark :is(.bg-green-100, .bg-emerald-100) { background-color: #14532d; }
-    html.dark .bg-blue-100 { background-color: #1e3a8a; }
-    html.dark :is(.bg-orange-100, .bg-amber-100) { background-color: #78350f; }
-    html.dark .bg-red-100 { background-color: #7f1d1d; }
-    html.dark :is(.text-blue-800, .text-blue-900) { color: #bfdbfe; }
-    html.dark body.bg-slate-50 { background-color: #0f172a; }
+    html.dark body {
+        background-color: #0f172a;
+        color: #e2e8f0;
+    }
+
+    html.dark :is(.bg-white, .bg-slate-50, .bg-gray-50) {
+        background-color: #111c30;
+    }
+
+    html.dark :is(.bg-slate-100, .bg-gray-100, .bg-gray-200) {
+        background-color: #1e293b;
+    }
+
+    html.dark :is(
+        .text-slate-950,
+        .text-slate-900,
+        .text-slate-800,
+        .text-gray-900,
+        .text-gray-800,
+        .text-gray-700
+    ) {
+        color: #f1f5f9;
+    }
+
+    html.dark :is(
+        .text-slate-700,
+        .text-slate-600,
+        .text-slate-500,
+        .text-gray-600,
+        .text-gray-500
+    ) {
+        color: #cbd5e1;
+    }
+
+    html.dark :is(.text-blue-600, .text-blue-700) {
+        color: #93c5fd;
+    }
+
+    html.dark :is(
+        .border-slate-200,
+        .border-slate-300,
+        .border-gray-200,
+        .border-gray-300
+    ) {
+        border-color: #475569;
+    }
+
+    html.dark :is(input, select, textarea) {
+        background-color: #172338;
+        color: #f1f5f9;
+        border-color: #64748b;
+    }
+
+    html.dark :is(input, textarea)::placeholder {
+        color: #94a3b8;
+    }
+
+    html.dark :is(
+        .hover\:bg-slate-50,
+        .hover\:bg-slate-100,
+        .hover\:bg-gray-100
+    ):hover {
+        background-color: #273449;
+    }
+
+    /* Semantic background colors */
+
+    html.dark .bg-green-50 {
+        background-color: #14352b;
+    }
+
+    html.dark .bg-red-50 {
+        background-color: #421e29;
+    }
+
+    html.dark .bg-blue-50 {
+        background-color: #142f50;
+    }
+
+    html.dark .bg-amber-50 {
+        background-color: #3a2b16;
+    }
+
+    /* Semantic text colors */
+
+    html.dark :is(
+        .text-green-700,
+        .text-green-800,
+        .text-green-900,
+        .text-emerald-700,
+        .text-emerald-800,
+        .text-emerald-900
+    ) {
+        color: #86efac;
+    }
+
+    html.dark :is(
+        .text-red-600,
+        .text-red-700,
+        .text-red-800,
+        .text-red-900
+    ) {
+        color: #fca5a5;
+    }
+
+    html.dark :is(
+        .text-orange-700,
+        .text-orange-800,
+        .text-orange-900,
+        .text-amber-700,
+        .text-amber-800,
+        .text-amber-900
+    ) {
+        color: #fcd34d;
+    }
+
+    /* Status badges */
+
+    html.dark :is(.bg-green-100, .bg-emerald-100) {
+        background-color: #14532d;
+    }
+
+    html.dark .bg-blue-100 {
+        background-color: #1e3a8a;
+    }
+
+    html.dark :is(.bg-orange-100, .bg-amber-100) {
+        background-color: #78350f;
+    }
+
+    html.dark .bg-red-100 {
+        background-color: #7f1d1d;
+    }
+
+    html.dark :is(.text-blue-800, .text-blue-900) {
+        color: #bfdbfe;
+    }
+
+    html.dark body.bg-slate-50 {
+        background-color: #0f172a;
+    }
+
+    /* Preserve print functionality */
 
     @media print {
-        html.dark body { background-color: white !important; }
-        html.dark * { background-color: transparent !important; color: #0f172a !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+        html.dark body {
+            background-color: white !important;
+        }
+
+        html.dark * {
+            background-color: transparent !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+            box-shadow: none !important;
+        }
     }
 }
 
+/* =========================================
+   SHARED COMPONENTS
+   ========================================= */
+
 @layer components {
     .workspace-page {
-        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-            env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        padding:
+            env(safe-area-inset-top, 0px)
+            env(safe-area-inset-right, 0px)
+            env(safe-area-inset-bottom, 0px)
+            env(safe-area-inset-left, 0px);
     }
 
     .workspace-sidebar {
         width: calc(15rem + env(safe-area-inset-left, 0px));
-        padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+
+        padding:
+            env(safe-area-inset-top, 0px)
+            0
+            env(safe-area-inset-bottom, 0px)
+            env(safe-area-inset-left, 0px);
     }
 
     @screen lg {
         .workspace-sidebar {
             top: env(safe-area-inset-top, 0px);
             width: 15rem;
-            height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+
+            height: calc(
+                100dvh -
+                env(safe-area-inset-top, 0px) -
+                env(safe-area-inset-bottom, 0px)
+            );
+
             padding: 0;
         }
     }
 
+    /* Page headings */
+
     .page-title {
         @apply min-w-0 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl;
+
         overflow-wrap: anywhere;
         text-wrap: balance;
+        line-height: 1.3;
     }
+
+    /* Responsive tables */
 
     .responsive-table {
         @apply relative max-w-full overflow-x-auto overscroll-x-contain;
@@ -112,6 +305,8 @@
         min-width: 34rem;
     }
 
+    /* Dashboard statistics */
+
     .stat-label {
         @apply text-sm font-semibold text-slate-600;
     }
@@ -119,4 +314,6208 @@
     .stat-number {
         @apply mt-1 text-3xl font-bold tabular-nums tracking-tight text-slate-950;
     }
+
+    /* Reusable modern card */
+
+    .ui-card {
+        min-width: 0;
+        background-color: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius);
+        box-shadow: var(--ui-shadow);
+        padding: 1.25rem;
+    }
+}
+
+/* =========================================
+   UI/UX VISUAL IMPROVEMENTS
+   ========================================= */
+
+@media screen {
+
+    /* Main workspace */
+
+    body.workspace-page,
+    html.dark body.workspace-page {
+        background-color: var(--ui-background);
+        color: var(--ui-text);
+        line-height: 1.6;
+    }
+
+    /* Improved typography */
+
+    .page-title,
+    html.dark .page-title {
+        color: var(--ui-text);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.3;
+    }
+
+    .stat-label,
+    html.dark .stat-label {
+        color: var(--ui-muted);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    .stat-number,
+    html.dark .stat-number {
+        color: var(--ui-text);
+        font-size: clamp(1.75rem, 3vw, 2rem);
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    /* Sidebar */
+
+    .workspace-sidebar {
+        background-color: var(--ui-sidebar);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .workspace-sidebar nav a {
+        gap: 0.75rem;
+        border-radius: 10px;
+        font-weight: 500;
+    }
+
+    .workspace-sidebar nav a[aria-current="page"] {
+        background-color: #1d4ed8;
+        color: #ffffff;
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 #bfdbfe;
+    }
+
+    .workspace-sidebar nav a:not([aria-current="page"]):hover {
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Visible keyboard focus */
+
+    :is(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        summary,
+        [tabindex]
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+    .workspace-sidebar :is(a, button):focus-visible {
+        outline-color: #bfdbfe;
+    }
+
+    /* Form fields */
+
+    :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    select,
+    textarea
+) {
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+    textarea {
+        resize: vertical;
+    }
+
+    /* Buttons */
+
+    button {
+        font-family: inherit;
+    }
+
+    /* Table readability */
+
+    .responsive-table {
+        border-radius: var(--ui-radius);
+    }
+
+    .responsive-table th {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .responsive-table td {
+        vertical-align: middle;
+    }
+
+    /* Text selection */
+
+    ::selection {
+        background-color: #bfdbfe;
+        color: #172554;
+    }
+}
+
+/* =========================================
+   ACCESSIBLE TRANSITIONS
+   ========================================= */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .workspace-sidebar nav a {
+        transition:
+            background-color 150ms ease,
+            color 150ms ease;
+    }
+}
+
+
+/* =========================================
+   DASHBOARD REFINEMENTS
+   ========================================= */
+
+@media screen {
+
+    .ui-card {
+        min-width: 0;
+        padding: 1.25rem;
+    }
+
+    .ui-card h2 {
+        letter-spacing: -0.015em;
+        line-height: 1.4;
+    }
+
+    .ui-card .stat-number {
+        margin-top: 0.5rem;
+        font-size: clamp(1.75rem, 3vw, 2.125rem);
+    }
+
+    html.dark .ui-card {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+    }
+
+    html.dark .ui-card .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+        border-color: #475569;
+    }
+
+    html.dark .ui-card a.bg-slate-50:hover {
+        background-color: #334155;
+    }
+
+    progress {
+        overflow: hidden;
+        border: 0;
+        border-radius: 9999px;
+        background-color: #e2e8f0;
+    }
+
+    progress::-webkit-progress-bar {
+        background-color: #e2e8f0;
+        border-radius: 9999px;
+    }
+
+    progress::-webkit-progress-value {
+        background-color: #2563eb;
+        border-radius: 9999px;
+    }
+
+    progress::-moz-progress-bar {
+        background-color: #2563eb;
+        border-radius: 9999px;
+    }
+
+    html.dark progress,
+    html.dark progress::-webkit-progress-bar {
+        background-color: #475569;
+    }
+
+    html.dark progress::-webkit-progress-value {
+        background-color: #93c5fd;
+    }
+
+    html.dark progress::-moz-progress-bar {
+        background-color: #93c5fd;
+    }
+}
+
+@media screen and (min-width: 640px) {
+    .ui-card {
+        padding: 1.5rem;
+    }
+}
+
+
+/* =========================================
+   EQUIPMENT CATALOG AND DETAILS
+   ========================================= */
+
+@media screen {
+
+    /* Equipment catalog cards */
+
+    .equipment-card {
+        min-width: 0;
+        background-color: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: 14px;
+        box-shadow: var(--ui-shadow);
+    }
+
+    /* Equipment image container */
+
+    .equipment-card-media {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 11rem;
+        background-color: #f1f5f9;
+        border-bottom: 1px solid var(--ui-border);
+        border-radius: 13px 13px 0 0;
+        overflow: hidden;
+        padding: 1rem;
+    }
+
+    .equipment-card-media img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    /* Equipment details image */
+
+    .equipment-detail-media {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 12rem;
+        height: clamp(12rem, 30vw, 18rem);
+        background-color: #f1f5f9;
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+        overflow: hidden;
+        padding: 1.5rem;
+    }
+
+    .equipment-detail-media img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    /* Equipment information blocks */
+
+    .equipment-info-item {
+        min-width: 0;
+        background-color: #f8fafc;
+        border: 1px solid var(--ui-border);
+        border-radius: 10px;
+        padding: 1rem;
+        overflow-wrap: anywhere;
+    }
+
+    /* Dark theme compatibility */
+
+    html.dark .equipment-card {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+    }
+
+    html.dark .equipment-card-media,
+    html.dark .equipment-detail-media {
+        background-color: #172338;
+    }
+
+    html.dark .equipment-info-item {
+        background-color: #172338;
+    }
+
+    html.dark .equipment-card:focus-within {
+        border-color: #93c5fd;
+    }
+
+    /* Keyboard focus for equipment cards */
+
+    .equipment-card:focus-within {
+        border-color: var(--ui-focus);
+    }
+
+    /* Improve readability of filter controls */
+
+    form[data-instant-filters] label {
+        line-height: 1.5;
+    }
+
+    form[data-instant-filters] select,
+    form[data-instant-filters] input[type="search"] {
+        min-height: 44px;
+    }
+
+    form[data-instant-filters] summary {
+        line-height: 1.5;
+    }
+
+    /* Ensure buttons can wrap on narrow screens */
+
+    .equipment-card a,
+    .equipment-card button,
+    .equipment-info-item a,
+    .equipment-info-item button {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+}
+
+/* Motion preferences */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+
+    .equipment-card {
+        transition:
+            border-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .equipment-card:hover {
+        border-color: #64748b;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+    }
+
+    html.dark .equipment-card:hover {
+        border-color: #64748b;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.20);
+    }
+}
+
+/* Improved visibility in forced-color mode */
+
+@media (forced-colors: active) {
+
+    .equipment-card,
+    .equipment-info-item,
+    .equipment-card-media,
+    .equipment-detail-media {
+        border: 1px solid CanvasText;
+    }
+
+    :is(a, button, input, select, textarea, summary):focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+}
+
+
+/* =========================================
+   RESERVATIONS AND TABLE IMPROVEMENTS
+   ========================================= */
+
+@media screen {
+
+    /* Shared table container */
+
+    .ui-card.ui-table {
+        padding: 0;
+    }
+
+    .ui-table {
+        min-width: 0;
+        border-radius: var(--ui-radius);
+    }
+
+    .ui-table table {
+        border-collapse: collapse;
+    }
+
+    /* Table headers */
+
+    .ui-table thead th {
+        font-weight: 600;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .ui-table td,
+    .ui-table th {
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    /* Table row highlights */
+
+    .ui-table tbody tr:hover,
+    .ui-table tbody tr:focus-within {
+        background-color: #f1f5f9;
+    }
+
+    html.dark .ui-table tbody tr:hover,
+    html.dark .ui-table tbody tr:focus-within {
+        background-color: #273449;
+    }
+
+    /* Table links */
+
+    .ui-table a {
+        text-underline-offset: 4px;
+    }
+
+    .ui-table a:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    /* Reservation timeline */
+
+    .reservation-timeline {
+        margin-left: 0.5rem;
+    }
+
+    .reservation-timeline > li {
+        position: relative;
+        overflow-wrap: anywhere;
+    }
+
+    .reservation-timeline > li::before {
+        content: '';
+        position: absolute;
+        left: -1.65rem;
+        top: 1.25rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        background-color: var(--ui-focus);
+        border: 2px solid var(--ui-surface);
+    }
+
+    /* Checkbox accessibility */
+
+    .ui-card input[type="checkbox"],
+    .ui-table input[type="checkbox"] {
+        accent-color: #2563eb;
+    }
+
+    /* Prevent form elements from overflowing */
+
+    .ui-table input,
+    .ui-table select,
+    .ui-table textarea {
+        max-width: 100%;
+    }
+
+    /* Invalid form fields */
+
+    .ui-card [aria-invalid="true"] {
+        border-color: #b91c1c;
+    }
+
+    html.dark .ui-card [aria-invalid="true"] {
+        border-color: #fca5a5;
+    }
+
+    /* Form error messages */
+
+    .ui-card [role="alert"] {
+        overflow-wrap: anywhere;
+    }
+
+    /* Consistent action buttons */
+
+    .ui-table button,
+    .ui-table a {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    /* Accessible scrolling containers */
+
+    .responsive-table:focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 4px;
+    }
+
+    .responsive-table {
+        scrollbar-width: auto;
+        scrollbar-color: #64748b transparent;
+    }
+
+    /* Improve dark mode compatibility */
+
+    html.dark .ui-table {
+        border-color: var(--ui-border);
+    }
+
+    html.dark .ui-table thead {
+        background-color: #1e293b;
+        color: #e2e8f0;
+    }
+
+    html.dark .ui-table tbody tr {
+        border-color: #475569;
+    }
+
+    html.dark .reservation-timeline {
+        border-color: #475569;
+    }
+
+    /* Neutral status badge compatibility */
+
+    html.dark .bg-slate-200 {
+        background-color: #334155;
+    }
+}
+
+/* Respect motion preferences */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+
+    .ui-table tbody tr {
+        transition: background-color 150ms ease;
+    }
+}
+
+/* Windows high contrast and forced colors */
+
+@media (forced-colors: active) {
+
+    .ui-table,
+    .equipment-info-item {
+        border: 1px solid CanvasText;
+    }
+
+    .reservation-timeline > li::before {
+        background-color: Highlight;
+        border-color: Canvas;
+    }
+
+    .ui-table:focus-visible,
+    .ui-card :is(a, button, input, select, textarea):focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+}
+
+
+/* =========================================
+   RESERVATION TABLE LAYOUT FIX
+   ========================================= */
+
+@media screen {
+
+    /* Make the table occupy the entire container */
+    .ui-table {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .responsive-table.ui-table table {
+        width: 100%;
+        min-width: max(100%, 48rem);
+        table-layout: auto;
+        border-collapse: collapse;
+    }
+
+    /* Improve column spacing */
+    .ui-table th,
+    .ui-table td {
+        padding: 1rem 1.25rem;
+        vertical-align: middle;
+        text-align: left;
+    }
+
+    /* Distinguish table headers */
+    .ui-table thead {
+        background-color: #f1f5f9;
+    }
+
+    .ui-table thead th {
+        font-size: 0.875rem;
+        font-weight: 600;
+        border-bottom: 1px solid var(--ui-border);
+    }
+
+    /* Consistent row borders */
+    .ui-table tbody tr {
+        border-bottom: 1px solid var(--ui-border);
+    }
+
+    .ui-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    /* Dark mode compatibility */
+    html.dark .ui-table thead {
+        background-color: #172338;
+    }
+
+    html.dark .ui-table tbody tr:hover,
+    html.dark .ui-table tbody tr:focus-within {
+        background-color: #273449;
+    }
+
+    /* Preserve readable spacing on smaller screens */
+    @media (max-width: 640px) {
+
+        .ui-table th,
+        .ui-table td {
+            padding: 0.875rem 1rem;
+        }
+    }
+}
+
+
+/* =========================================
+   BUTTONS, FORMS, MODALS AND NOTIFICATIONS
+   ========================================= */
+
+@media screen {
+
+    /* Shared buttons */
+
+    .ui-button {
+        min-height: 44px;
+        max-width: 100%;
+        line-height: 1.5;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-weight: 600;
+    }
+
+    .ui-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .ui-button-primary {
+        background-color: #1d4ed8;
+        color: #ffffff;
+    }
+
+    .ui-button-primary:not(:disabled):hover {
+        background-color: #1e40af;
+    }
+
+    .ui-button-danger {
+        background-color: #b91c1c;
+        color: #ffffff;
+    }
+
+    .ui-button-danger:not(:disabled):hover {
+        background-color: #991b1b;
+    }
+
+    .ui-button-secondary {
+        background-color: var(--ui-surface);
+        color: var(--ui-text);
+        border-color: var(--ui-border);
+    }
+
+    .ui-button-secondary:not(:disabled):hover {
+        background-color: #e2e8f0;
+    }
+
+    html.dark .ui-button-secondary {
+        background-color: #1e293b;
+        color: #f8fafc;
+        border-color: #64748b;
+    }
+
+    html.dark .ui-button-secondary:not(:disabled):hover {
+        background-color: #334155;
+    }
+
+    /* Shared form controls */
+
+    .ui-input {
+        min-height: 44px;
+        max-width: 100%;
+        line-height: 1.5;
+        border-color: #94a3b8;
+    }
+
+    html.dark .ui-input {
+        background-color: #172338;
+        border-color: #64748b;
+        color: #f8fafc;
+    }
+
+    .ui-input::placeholder {
+        color: #64748b;
+        opacity: 1;
+    }
+
+    html.dark .ui-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .ui-input[aria-invalid="true"] {
+        border-color: #b91c1c;
+    }
+
+    html.dark .ui-input[aria-invalid="true"] {
+        border-color: #fca5a5;
+    }
+
+    .ui-input-error {
+        color: #b91c1c;
+        overflow-wrap: anywhere;
+    }
+
+    html.dark .ui-input-error {
+        color: #fca5a5;
+    }
+
+    /* Native modal dialogs */
+
+    .ui-modal,
+    dialog[aria-modal="true"],
+    dialog[aria-labelledby="confirm-action-title"] {
+        background-color: var(--ui-surface);
+        color: var(--ui-text);
+        border: 1px solid var(--ui-border);
+        border-radius: 16px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .ui-modal::backdrop,
+    dialog[aria-modal="true"]::backdrop,
+    dialog[aria-labelledby="confirm-action-title"]::backdrop {
+        background-color: rgba(2, 6, 23, 0.72);
+    }
+
+    html.dark .ui-modal,
+    html.dark dialog[aria-modal="true"],
+    html.dark dialog[aria-labelledby="confirm-action-title"] {
+        background-color: #1e293b;
+        border-color: #475569;
+        color: #f8fafc;
+        color-scheme: dark;
+    }
+
+    html.dark .ui-modal .bg-white {
+        background-color: #1e293b;
+    }
+
+    html.dark .ui-modal .bg-slate-50 {
+        background-color: #172338;
+    }
+
+    /* Confirmation dialog text */
+
+    #confirm-action-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+    }
+
+    #confirm-action-text {
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    /* Flash notifications */
+
+    .ui-flash {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ui-flash button {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    html.dark .ui-flash.bg-green-50 {
+        background-color: #14352b;
+        border-color: #166534;
+        color: #86efac;
+    }
+
+    html.dark .ui-flash.bg-red-50 {
+        background-color: #421e29;
+        border-color: #991b1b;
+        color: #fca5a5;
+    }
+
+    html.dark .ui-flash button:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Notification center */
+
+    .notification-card {
+        position: relative;
+        min-width: 0;
+    }
+
+    .notification-unread {
+        border-inline-start: 4px solid #2563eb;
+    }
+
+    html.dark .notification-unread {
+        border-inline-start-color: #93c5fd;
+    }
+
+    .notification-card h3 {
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-card a,
+    .notification-card button {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Accessible keyboard focus */
+
+    .ui-button:focus-visible,
+    .ui-input:focus-visible,
+    .ui-modal :is(a, button, input, select, textarea):focus-visible,
+    .notification-card :is(a, button):focus-visible,
+    .ui-flash button:focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+    /* Improve small-screen dialog layout */
+
+    @media (max-width: 640px) {
+
+        .ui-modal {
+            width: calc(100% - 1.5rem);
+            max-height: calc(100dvh - 1.5rem);
+            border-radius: 12px;
+        }
+
+        .notification-card {
+            padding: 1rem;
+        }
+    }
+}
+
+/* Respect reduced-motion preferences */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+
+    .ui-button {
+        transition:
+            background-color 150ms ease,
+            border-color 150ms ease,
+            color 150ms ease;
+    }
+
+    .ui-input {
+        transition:
+            border-color 150ms ease,
+            box-shadow 150ms ease;
+    }
+}
+
+/* Support Windows high contrast mode */
+
+@media (forced-colors: active) {
+
+    .ui-button,
+    .ui-input,
+    .ui-modal,
+    .ui-flash,
+    .notification-card {
+        border: 1px solid CanvasText;
+    }
+
+    .notification-unread {
+        border-inline-start: 4px solid Highlight;
+    }
+
+    :is(.ui-button, .ui-input):focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+}
+
+
+/* ==========================================
+   FINAL RESPONSIVE AND ACCESSIBILITY POLISH
+   ========================================== */
+
+/* Accessible keyboard focus */
+
+.workspace-page :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+):focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+.dark .workspace-page :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+):focus-visible {
+    outline-color: #93c5fd;
+}
+
+.workspace-sidebar :where(
+    a,
+    button
+):focus-visible {
+    outline-color: #bfdbfe;
+}
+
+/* Preserve hidden elements */
+
+.workspace-page [hidden] {
+    display: none !important;
+}
+
+/* Responsive table scrolling */
+
+.workspace-page .responsive-table {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+/* Flexible content */
+
+.workspace-page main {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.workspace-page img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Accessible processing feedback */
+
+[data-submitting-control] {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.dark #submission-status {
+    background-color: #172554;
+    border-color: #3b82f6;
+    color: #dbeafe;
+}
+
+/* Dialog accessibility */
+
+.ui-modal,
+.ui-confirm-dialog {
+    max-height: calc(100dvh - 2rem);
+    overscroll-behavior: contain;
+}
+
+.ui-modal::backdrop,
+.ui-confirm-dialog::backdrop {
+    background-color: rgb(2 6 23 / 65%);
+}
+
+/* Mobile improvements */
+
+@media (max-width: 639px) {
+    .workspace-page .page-title {
+        font-size: 1.5rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-page .ui-button {
+        min-height: 44px;
+        white-space: normal;
+    }
+
+    .workspace-page :where(
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea
+    ) {
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    .workspace-page .ui-card {
+        min-width: 0;
+    }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-page *,
+    .workspace-page *::before,
+    .workspace-page *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Windows high-contrast support */
+
+@media (forced-colors: active) {
+    .workspace-page :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+    .workspace-page .ui-button,
+    .workspace-page .ui-card,
+    .workspace-page .ui-modal,
+    .workspace-page .ui-confirm-dialog {
+        border: 1px solid CanvasText;
+    }
+}
+
+
+/* ==========================================
+   WORKSPACE DESKTOP LAYOUT FIX
+   ========================================== */
+
+.workspace-layout {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.workspace-content {
+    min-width: 0;
+    width: 100%;
+}
+
+@media screen and (min-width: 1024px) {
+
+    .workspace-layout {
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        grid-template-rows: auto;
+        align-items: start;
+        min-height: 100vh;
+    }
+
+    .workspace-content {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+}
+
+@media screen and (max-width: 1023px) {
+
+    .workspace-layout {
+        display: block;
+    }
+
+    .workspace-content {
+        width: 100%;
+        min-width: 0;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   MIDNIGHT BLUE - PREMIUM UI DESIGN SYSTEM
+   ================================================== */
+
+/* ==========================================
+   1. DESIGN TOKENS
+   ========================================== */
+
+@media screen {
+
+    :root {
+        --ui-background: #f4f7fc;
+        --ui-surface: #ffffff;
+        --ui-border: #dbe4f0;
+        --ui-text: #0f172a;
+        --ui-muted: #475569;
+        --ui-primary: #1d4ed8;
+        --ui-focus: #2563eb;
+        --ui-sidebar: #111c2e;
+
+        --ui-radius: 16px;
+
+        --ui-shadow:
+            0 2px 6px rgb(15 23 42 / 3%),
+            0 8px 24px rgb(15 23 42 / 5%);
+
+        --premium-hover: #edf3fc;
+        --premium-accent: #2563eb;
+        --premium-soft: #eff6ff;
+    }
+
+    html.dark {
+        --ui-background: #0b1220;
+        --ui-surface: #172338;
+        --ui-border: #3c4b63;
+        --ui-text: #f8fafc;
+        --ui-muted: #cbd5e1;
+        --ui-primary: #2563eb;
+        --ui-focus: #93c5fd;
+        --ui-sidebar: #111c2e;
+
+        --ui-shadow:
+            0 4px 12px rgb(0 0 0 / 12%),
+            0 12px 30px rgb(0 0 0 / 10%);
+
+        --premium-hover: #22334c;
+        --premium-accent: #93c5fd;
+        --premium-soft: #1b3150;
+    }
+
+    /* ==========================================
+       2. WORKSPACE BACKGROUND
+       ========================================== */
+
+    body.workspace-page {
+        background-color: var(--ui-background);
+        color: var(--ui-text);
+    }
+
+    html.dark body.workspace-page {
+        background:
+            radial-gradient(
+                ellipse at 100% 0%,
+                rgb(37 99 235 / 8%),
+                transparent 45%
+            ),
+            var(--ui-background);
+    }
+
+    /* ==========================================
+       3. TYPOGRAPHY
+       ========================================== */
+
+    .workspace-page {
+        font-feature-settings: "cv11", "ss01";
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .workspace-page .page-title {
+        font-size: clamp(1.5rem, 2.5vw, 2rem);
+        font-weight: 750;
+        letter-spacing: -0.035em;
+        line-height: 1.3;
+    }
+
+    .workspace-content h2 {
+        letter-spacing: -0.02em;
+    }
+
+    .workspace-content h3 {
+        letter-spacing: -0.01em;
+    }
+
+    /* ==========================================
+       4. PAGE HEADER
+       ========================================== */
+
+    .workspace-content > header {
+        background-color: var(--ui-surface);
+        border-bottom: 1px solid var(--ui-border);
+    }
+
+    html.dark .workspace-content > header {
+        background:
+            linear-gradient(
+                110deg,
+                #111c2e,
+                #15223a
+            );
+    }
+
+    /* ==========================================
+       5. PREMIUM SIDEBAR
+       ========================================== */
+
+    .workspace-sidebar {
+        background:
+            linear-gradient(
+                170deg,
+                #14243d 0%,
+                #111c2e 50%,
+                #0d1728 100%
+            );
+
+        border-right:
+            1px solid rgb(255 255 255 / 8%);
+    }
+
+    .workspace-sidebar nav a {
+        position: relative;
+        border-radius: 10px;
+        letter-spacing: 0.005em;
+    }
+
+    .workspace-sidebar nav a[aria-current="page"] {
+        background:
+            linear-gradient(
+                110deg,
+                #1d4ed8,
+                #254ed0
+            );
+
+        color: #ffffff;
+
+        box-shadow:
+            inset 3px 0 0 #bfdbfe,
+            0 5px 15px rgb(29 78 216 / 22%);
+    }
+
+    .workspace-sidebar nav a[aria-current="page"] svg {
+        color: #dbeafe;
+    }
+
+    .workspace-sidebar nav a:not(
+        [aria-current="page"]
+    ):hover {
+        background-color:
+            rgb(147 197 253 / 10%);
+    }
+
+    .workspace-sidebar
+    #workspace-navigation {
+        scrollbar-width: thin;
+
+        scrollbar-color:
+            #475569 transparent;
+    }
+
+    /* Account card */
+
+    .workspace-sidebar [role="img"] {
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #4338ca
+            );
+
+        box-shadow:
+            0 0 0 3px rgb(147 197 253 / 12%);
+    }
+
+    /* ==========================================
+       6. PREMIUM CARDS
+       ========================================== */
+
+    .ui-card {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        border-radius: var(--ui-radius);
+        box-shadow: var(--ui-shadow);
+    }
+
+    html.dark .ui-card {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+    }
+
+    .ui-card h2 {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    /* ==========================================
+       7. DASHBOARD STATISTIC CARDS
+       ========================================== */
+
+    .ui-card:has(.stat-number) {
+        position: relative;
+        border-top: 3px solid #2563eb;
+    }
+
+    .ui-card:has(.stat-number):nth-child(4n + 2) {
+        border-top-color: #059669;
+    }
+
+    .ui-card:has(.stat-number):nth-child(4n + 3) {
+        border-top-color: #d97706;
+    }
+
+    .ui-card:has(.stat-number):nth-child(4n + 4) {
+        border-top-color: #7c3aed;
+    }
+
+    html.dark .ui-card:has(.stat-number) {
+        border-top-color: #60a5fa;
+    }
+
+    html.dark
+    .ui-card:has(.stat-number):nth-child(4n + 2) {
+        border-top-color: #34d399;
+    }
+
+    html.dark
+    .ui-card:has(.stat-number):nth-child(4n + 3) {
+        border-top-color: #fbbf24;
+    }
+
+    html.dark
+    .ui-card:has(.stat-number):nth-child(4n + 4) {
+        border-top-color: #a78bfa;
+    }
+
+    .ui-card .stat-number {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+        margin-top: 0.65rem;
+    }
+
+    .stat-label {
+        color: var(--ui-muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    /* ==========================================
+       8. EQUIPMENT CATALOG
+       ========================================== */
+
+    .equipment-card {
+        border-radius: 18px;
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        box-shadow: var(--ui-shadow);
+    }
+
+    .equipment-card-media {
+        height: clamp(11rem, 18vw, 14rem);
+
+        background:
+            radial-gradient(
+                ellipse at center,
+                #ffffff,
+                #e8eef8
+            );
+
+        border-radius: 17px 17px 0 0;
+        padding: 1.25rem;
+    }
+
+    html.dark .equipment-card-media {
+        background:
+            radial-gradient(
+                ellipse at center,
+                #253953,
+                #121e31
+            );
+    }
+
+    .equipment-card-media img {
+        object-fit: contain;
+
+        filter:
+            drop-shadow(
+                0 8px 10px rgb(15 23 42 / 12%)
+            );
+    }
+
+    .equipment-card h2,
+    .equipment-card h3 {
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: -0.015em;
+    }
+
+    .equipment-card:focus-within {
+        border-color: var(--ui-focus);
+    }
+
+    /* ==========================================
+       9. EQUIPMENT DETAILS
+       ========================================== */
+
+    .equipment-detail-media {
+        background:
+            radial-gradient(
+                ellipse at center,
+                #ffffff,
+                #e8eef8
+            );
+
+        border-radius: 16px;
+    }
+
+    html.dark .equipment-detail-media {
+        background:
+            radial-gradient(
+                ellipse at center,
+                #253953,
+                #121e31
+            );
+    }
+
+    .equipment-detail-media img {
+        filter:
+            drop-shadow(
+                0 12px 16px rgb(0 0 0 / 12%)
+            );
+    }
+
+    .equipment-info-item {
+        border-radius: 12px;
+        border-color: var(--ui-border);
+        background-color: #f8faff;
+    }
+
+    html.dark .equipment-info-item {
+        background-color: #121f33;
+    }
+
+    /* ==========================================
+       10. BUTTONS
+       ========================================== */
+
+    .ui-button {
+        border-radius: 10px;
+        font-weight: 650;
+        min-height: 44px;
+        letter-spacing: 0.005em;
+    }
+
+    .ui-button-primary {
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+
+        box-shadow:
+            0 3px 8px rgb(37 99 235 / 16%);
+    }
+
+    .ui-button-primary:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    .ui-button-secondary {
+        border-color: var(--ui-border);
+        background-color: var(--ui-surface);
+        color: var(--ui-text);
+    }
+
+    .ui-button-secondary:not(:disabled):hover {
+        background-color: var(--premium-hover);
+    }
+
+    .ui-button-danger {
+        background:
+            linear-gradient(
+                135deg,
+                #b91c1c,
+                #991b1b
+            );
+
+        color: #ffffff;
+    }
+
+    .ui-button:disabled {
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+
+    /* Existing primary action links */
+
+    .workspace-content
+    :is(a, button).bg-blue-700 {
+        border-radius: 10px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+    }
+
+    .workspace-content
+    :is(a, button).bg-blue-700:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    /* ==========================================
+       11. FORM CONTROLS
+       ========================================== */
+
+    .workspace-content :is(
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="search"],
+        input[type="number"],
+        input[type="date"],
+        input[type="datetime-local"],
+        input[type="time"],
+        textarea,
+        select
+    ) {
+        border-radius: 10px;
+    }
+
+    .workspace-content :is(
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="search"],
+        textarea,
+        select
+    ):not([aria-invalid="true"]):focus {
+        border-color: var(--premium-accent);
+    }
+
+    .workspace-content label {
+        font-weight: 600;
+    }
+
+    html.dark .workspace-content :is(
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="search"],
+        textarea,
+        select
+    ) {
+        background-color: #101d30;
+    }
+
+    .workspace-content
+    [aria-invalid="true"] {
+        border-color: #b91c1c;
+    }
+
+    html.dark .workspace-content
+    [aria-invalid="true"] {
+        border-color: #fca5a5;
+    }
+
+    /* ==========================================
+       12. RESERVATION TABLES
+       ========================================== */
+
+    .ui-table {
+        border-radius: 16px;
+    }
+
+    .ui-card.ui-table {
+        padding: 0;
+    }
+
+    .ui-table thead {
+        background-color: #edf2fa;
+    }
+
+    .ui-table thead th {
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.035em;
+    }
+
+    html.dark .ui-table thead {
+        background-color: #111d30;
+    }
+
+    html.dark .ui-table thead th {
+        color: #cbd5e1;
+    }
+
+    .ui-table tbody tr:nth-child(even) {
+        background-color: #f8faff;
+    }
+
+    html.dark .ui-table tbody tr:nth-child(even) {
+        background-color: #142034;
+    }
+
+    .ui-table tbody tr:hover,
+    .ui-table tbody tr:focus-within {
+        background-color: #edf3fc;
+    }
+
+    html.dark .ui-table tbody tr:hover,
+    html.dark .ui-table tbody tr:focus-within {
+        background-color: #22334c;
+    }
+
+    /* ==========================================
+       13. RESERVATION TIMELINE
+       ========================================== */
+
+    .reservation-timeline {
+        border-left-color: #bfdbfe;
+    }
+
+    html.dark .reservation-timeline {
+        border-left-color: #334e73;
+    }
+
+    .reservation-timeline > li::before {
+        width: 0.875rem;
+        height: 0.875rem;
+
+        box-shadow:
+            0 0 0 4px var(--premium-soft);
+    }
+
+    .reservation-timeline
+    .equipment-info-item {
+        border-radius: 14px;
+    }
+
+    /* ==========================================
+       14. PROGRESS INDICATORS
+       ========================================== */
+
+    progress {
+        border-radius: 9999px;
+    }
+
+    progress::-webkit-progress-value {
+        background:
+            linear-gradient(
+                90deg,
+                #1d4ed8,
+                #3b82f6
+            );
+    }
+
+    progress::-moz-progress-bar {
+        background:
+            linear-gradient(
+                90deg,
+                #1d4ed8,
+                #3b82f6
+            );
+    }
+
+    html.dark progress::-webkit-progress-value {
+        background:
+            linear-gradient(
+                90deg,
+                #60a5fa,
+                #a5b4fc
+            );
+    }
+
+    html.dark progress::-moz-progress-bar {
+        background:
+            linear-gradient(
+                90deg,
+                #60a5fa,
+                #a5b4fc
+            );
+    }
+
+    /* ==========================================
+       15. NOTIFICATIONS AND FEEDBACK
+       ========================================== */
+
+    .ui-flash {
+        border-radius: 14px;
+        box-shadow: var(--ui-shadow);
+        border-inline-start-width: 4px;
+    }
+
+    .notification-card {
+        border-radius: 14px;
+    }
+
+    .notification-unread {
+        border-inline-start-color: #2563eb;
+    }
+
+    html.dark .notification-unread {
+        border-inline-start-color: #93c5fd;
+    }
+
+    #submission-status {
+        border-radius: 14px;
+    }
+
+    /* ==========================================
+       16. PREMIUM DIALOGS
+       ========================================== */
+
+    .ui-modal,
+    .ui-confirm-dialog {
+        border-radius: 20px;
+        border-color: var(--ui-border);
+
+        box-shadow:
+            0 25px 80px rgb(0 0 0 / 30%);
+    }
+
+    .ui-modal::backdrop,
+    .ui-confirm-dialog::backdrop {
+        background-color: rgb(2 6 23 / 68%);
+        backdrop-filter: blur(4px);
+    }
+
+    /* ==========================================
+       17. KEYBOARD ACCESSIBILITY
+       ========================================== */
+
+    .workspace-page :is(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        summary,
+        [tabindex]
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+    .workspace-sidebar :is(
+        a,
+        button
+    ):focus-visible {
+        outline-color: #bfdbfe;
+    }
+
+}
+
+/* ==========================================
+   18. SMOOTH MICROINTERACTIONS
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .ui-card,
+    .equipment-card {
+        transition:
+            border-color 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    .ui-button,
+    .workspace-content :is(a, button).bg-blue-700 {
+        transition:
+            box-shadow 160ms ease,
+            background-color 160ms ease,
+            border-color 160ms ease;
+    }
+
+    .equipment-card-media img {
+        transition: transform 220ms ease;
+    }
+
+    .workspace-sidebar nav a {
+        transition:
+            background-color 160ms ease,
+            color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .ui-modal[open],
+    .ui-confirm-dialog[open] {
+        animation: premium-dialog-enter 180ms ease-out;
+    }
+
+    @keyframes premium-dialog-enter {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+/* Hover effects only for mouse devices */
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .equipment-card:hover {
+        border-color: #60a5fa;
+
+        box-shadow:
+            0 12px 30px rgb(37 99 235 / 10%);
+    }
+
+    html.dark .equipment-card:hover {
+        border-color: #60a5fa;
+
+        box-shadow:
+            0 12px 30px rgb(0 0 0 / 25%);
+    }
+
+    .equipment-card:hover
+    .equipment-card-media img {
+        transform: scale(1.04);
+    }
+
+    .ui-card:has(.stat-number):hover {
+        box-shadow:
+            0 10px 28px rgb(37 99 235 / 10%);
+    }
+
+    .ui-button-primary:not(:disabled):hover {
+        box-shadow:
+            0 6px 15px rgb(37 99 235 / 24%);
+    }
+}
+
+/* ==========================================
+   19. MOBILE AND TABLET REFINEMENTS
+   ========================================== */
+
+@media screen and (max-width: 1023px) {
+
+    .workspace-sidebar {
+        max-width: calc(100vw - 1rem);
+    }
+
+    .workspace-content {
+        min-width: 0;
+    }
+
+}
+
+@media screen and (max-width: 639px) {
+
+    .workspace-page .page-title {
+        font-size: 1.5rem;
+    }
+
+    .ui-card {
+        border-radius: 14px;
+    }
+
+    .equipment-card {
+        border-radius: 14px;
+    }
+
+    .equipment-card-media {
+        height: 12rem;
+        border-radius: 13px 13px 0 0;
+    }
+
+    .ui-card .stat-number {
+        font-size: 1.875rem;
+    }
+
+    .ui-modal,
+    .ui-confirm-dialog {
+        border-radius: 16px;
+    }
+
+    .workspace-content main {
+        padding-inline: 1rem;
+    }
+
+    .ui-table {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/* ==========================================
+   20. HIGH CONTRAST AND REDUCED MOTION
+   ========================================== */
+
+@media (forced-colors: active) {
+
+    .workspace-page :focus-visible,
+    .workspace-sidebar :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+    .ui-card,
+    .equipment-card,
+    .ui-button,
+    .ui-modal,
+    .ui-confirm-dialog {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .workspace-sidebar nav a[aria-current="page"] {
+        border: 2px solid Highlight;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ui-card,
+    .equipment-card,
+    .equipment-card-media img,
+    .ui-button,
+    .ui-modal,
+    .ui-confirm-dialog,
+    .workspace-sidebar nav a {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .equipment-card-media img {
+        transform: none !important;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM DASHBOARD EXPERIENCE
+   ================================================== */
+
+@media screen {
+
+    /* Dashboard color accents */
+
+    .dashboard-page [data-tone="blue"] {
+        --dashboard-accent: #1d4ed8;
+        --dashboard-tint: #dbeafe;
+    }
+
+    .dashboard-page [data-tone="emerald"] {
+        --dashboard-accent: #047857;
+        --dashboard-tint: #d1fae5;
+    }
+
+    .dashboard-page [data-tone="amber"] {
+        --dashboard-accent: #92400e;
+        --dashboard-tint: #fef3c7;
+    }
+
+    .dashboard-page [data-tone="violet"] {
+        --dashboard-accent: #6d28d9;
+        --dashboard-tint: #ede9fe;
+    }
+
+    .dashboard-page [data-tone="rose"] {
+        --dashboard-accent: #be123c;
+        --dashboard-tint: #ffe4e6;
+    }
+
+    html.dark .dashboard-page [data-tone="blue"] {
+        --dashboard-accent: #93c5fd;
+        --dashboard-tint: #1e3a5f;
+    }
+
+    html.dark .dashboard-page [data-tone="emerald"] {
+        --dashboard-accent: #6ee7b7;
+        --dashboard-tint: #123e35;
+    }
+
+    html.dark .dashboard-page [data-tone="amber"] {
+        --dashboard-accent: #fcd34d;
+        --dashboard-tint: #423319;
+    }
+
+    html.dark .dashboard-page [data-tone="violet"] {
+        --dashboard-accent: #c4b5fd;
+        --dashboard-tint: #332653;
+    }
+
+    html.dark .dashboard-page [data-tone="rose"] {
+        --dashboard-accent: #fda4af;
+        --dashboard-tint: #482334;
+    }
+
+    /* ==========================================
+       WELCOME HERO
+       ========================================== */
+
+    .dashboard-hero {
+        min-width: 0;
+
+        background:
+            radial-gradient(
+                circle at 90% 20%,
+                rgb(96 165 250 / 30%),
+                transparent 40%
+            ),
+            linear-gradient(
+                115deg,
+                #172554 0%,
+                #1e40af 55%,
+                #1d4ed8 100%
+            );
+
+        border: 1px solid rgb(147 197 253 / 25%);
+
+        box-shadow:
+            0 10px 30px rgb(29 78 216 / 14%);
+    }
+
+    html.dark .dashboard-hero {
+        box-shadow:
+            0 12px 32px rgb(0 0 0 / 20%);
+    }
+
+    .dashboard-hero-decoration {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        background-image:
+            linear-gradient(
+                rgb(255 255 255 / 4%) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                90deg,
+                rgb(255 255 255 / 4%) 1px,
+                transparent 1px
+            );
+
+        background-size: 32px 32px;
+    }
+
+    .dashboard-hero h2 {
+        text-wrap: balance;
+        letter-spacing: -0.035em;
+    }
+
+    .dashboard-hero-button,
+    html.dark .dashboard-hero-button {
+        background: #ffffff;
+        color: #1e40af;
+        border: 1px solid #ffffff;
+
+        box-shadow:
+            0 4px 12px rgb(0 0 0 / 12%);
+    }
+
+    .dashboard-hero-button:hover,
+    html.dark .dashboard-hero-button:hover {
+        background-color: #dbeafe;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .dashboard-hero-secondary:hover {
+        background-color: rgb(255 255 255 / 20%);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .dashboard-hero :is(a, button):focus-visible,
+    html.dark .dashboard-hero :is(a, button):focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 4px;
+    }
+
+    .dashboard-hero-art {
+        min-width: 0;
+    }
+
+    /* ==========================================
+       STATISTIC CARDS
+       ========================================== */
+
+    .dashboard-stats > .dashboard-stat,
+    html.dark .dashboard-stats > .dashboard-stat {
+        min-width: 0;
+        min-height: 8.5rem;
+
+        border-top: 3px solid
+            var(--dashboard-accent, #2563eb);
+
+        border-radius: 16px;
+    }
+
+    .dashboard-stat-icon,
+    .dashboard-action-icon {
+        background-color:
+            var(--dashboard-tint, #dbeafe);
+
+        color:
+            var(--dashboard-accent, #1d4ed8);
+    }
+
+    .dashboard-stat .stat-number {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: -0.045em;
+    }
+
+    .dashboard-stat .stat-label {
+        line-height: 1.45;
+    }
+
+    /* ==========================================
+       QUICK ACTION TILES
+       ========================================== */
+
+    .dashboard-action {
+        min-width: 0;
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        box-shadow: var(--ui-shadow);
+    }
+
+    .dashboard-action:hover {
+        border-color:
+            var(--dashboard-accent, #2563eb);
+    }
+
+    .dashboard-action:focus-visible {
+        border-color: var(--ui-focus);
+    }
+
+    .dashboard-action-arrow {
+        color: var(--ui-muted);
+    }
+
+    /* ==========================================
+       DASHBOARD PANELS
+       ========================================== */
+
+    .dashboard-panel {
+        min-width: 0;
+        border-radius: 18px;
+    }
+
+    .dashboard-list-item {
+        min-width: 0;
+        border-color: var(--ui-border);
+        background-color: #f8faff;
+    }
+
+    html.dark .dashboard-list-item {
+        background-color: #121f33;
+        border-color: var(--ui-border);
+    }
+
+    .dashboard-progress-panel {
+        background-color: #eff6ff;
+        border-color: #dbeafe;
+    }
+
+    html.dark .dashboard-progress-panel {
+        background-color: #122641;
+        border-color: #334e73;
+    }
+
+    .dashboard-calendar-date {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    html.dark .dashboard-calendar-date {
+        background-color: #1e3a5f;
+        color: #bfdbfe;
+    }
+
+    .dashboard-date {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+    }
+
+    html.dark .dashboard-date {
+        background-color: #172338;
+        border-color: #3c4b63;
+    }
+
+    .dashboard-page footer {
+        border-color: var(--ui-border);
+    }
+
+}
+
+/* ==========================================
+   SUBTLE MOTION
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .dashboard-action {
+        transition:
+            transform 180ms ease,
+            border-color 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    .dashboard-action-arrow {
+        transition:
+            transform 180ms ease;
+    }
+
+    .dashboard-stat {
+        transition:
+            box-shadow 180ms ease;
+    }
+
+    .dashboard-hero-button,
+    .dashboard-hero-secondary {
+        transition:
+            background-color 180ms ease,
+            box-shadow 180ms ease;
+    }
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .dashboard-action:hover {
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 12px 28px rgb(37 99 235 / 12%);
+    }
+
+    html.dark .dashboard-action:hover {
+        box-shadow:
+            0 12px 28px rgb(0 0 0 / 24%);
+    }
+
+    .dashboard-action:hover
+    .dashboard-action-arrow {
+        transform: translate(2px, -2px);
+    }
+}
+
+/* ==========================================
+   RESPONSIVE DASHBOARD
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .dashboard-hero {
+        padding: 1.5rem;
+        border-radius: 16px;
+    }
+
+    .dashboard-hero h2 {
+        font-size: 1.875rem;
+        line-height: 1.25;
+    }
+
+    .dashboard-hero-button,
+    .dashboard-hero-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .dashboard-action {
+        padding: 1rem;
+    }
+
+    .dashboard-panel {
+        border-radius: 14px;
+    }
+
+    .dashboard-stats > .dashboard-stat {
+        min-height: 7rem;
+    }
+
+    .dashboard-stat .stat-number {
+        font-size: 2rem;
+    }
+
+    .dashboard-activity-row {
+        align-items: flex-start;
+    }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dashboard-action,
+    .dashboard-action-arrow,
+    .dashboard-stat,
+    .dashboard-hero-button,
+    .dashboard-hero-secondary {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .dashboard-hero,
+    .dashboard-action,
+    .dashboard-stat,
+    .dashboard-panel,
+    .dashboard-calendar-date,
+    .dashboard-hero-button,
+    .dashboard-hero-secondary {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .dashboard-hero a:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+    .dashboard-hero-art,
+    .dashboard-hero-decoration {
+        display: none;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM EQUIPMENT CATALOG
+   ================================================== */
+
+@media screen {
+
+    /* Catalog layout */
+
+    .catalog-page,
+    .equipment-detail-page,
+    .catalog-grid {
+        min-width: 0;
+    }
+
+    #catalog-search {
+        scroll-margin-top: 1.5rem;
+    }
+
+    /* Search and filters */
+
+    .catalog-filter-panel {
+        border-radius: 18px;
+    }
+
+    .catalog-search-input {
+        min-height: 48px;
+        padding-left: 2.75rem;
+    }
+
+    .catalog-filter-disclosure {
+        border-color: var(--ui-border);
+    }
+
+    .catalog-filter-disclosure[open] > summary {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    /* Equipment cards */
+
+    .catalog-card {
+        min-width: 0;
+        height: 100%;
+        border-radius: 18px;
+    }
+
+    .catalog-card .equipment-card-media {
+        height: clamp(12rem, 20vw, 15rem);
+
+        background:
+            radial-gradient(
+                ellipse at center,
+                #ffffff,
+                #e8eef8
+            );
+
+        border-radius: 17px 17px 0 0;
+    }
+
+    html.dark .catalog-card .equipment-card-media {
+        background:
+            radial-gradient(
+                ellipse at center,
+                #263b59,
+                #121f33
+            );
+    }
+
+    .catalog-card .equipment-card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* Missing image placeholder */
+
+    .catalog-placeholder {
+        color: #64748b;
+        text-align: center;
+    }
+
+    .catalog-placeholder > svg {
+        color: #2563eb;
+
+        filter: drop-shadow(
+            0 4px 8px rgb(37 99 235 / 12%)
+        );
+    }
+
+    html.dark .catalog-placeholder {
+        color: #cbd5e1;
+    }
+
+    html.dark .catalog-placeholder > svg {
+        color: #93c5fd;
+    }
+
+    /* Model labels */
+
+    .catalog-model-label {
+        background-color: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+
+        box-shadow:
+            0 2px 8px rgb(15 23 42 / 8%);
+    }
+
+    html.dark .catalog-model-label {
+        background-color: #172338;
+        color: #dbeafe;
+        border-color: #475569;
+    }
+
+    /* Availability counters */
+
+    .catalog-count,
+    .catalog-availability {
+        background-color: #f8faff;
+        border-color: var(--ui-border);
+    }
+
+    html.dark .catalog-count,
+    html.dark .catalog-availability {
+        background-color: #121f33;
+        border-color: var(--ui-border);
+    }
+
+    .catalog-count dd {
+        line-height: 1.25;
+        letter-spacing: -0.035em;
+    }
+
+    /* Equipment details action */
+
+    .catalog-details-button {
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+        text-align: center;
+
+        box-shadow:
+            0 4px 10px rgb(37 99 235 / 14%);
+    }
+
+    .catalog-details-button:hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    /* Wishlist buttons */
+
+    .catalog-wishlist-button {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        color: #1d4ed8;
+    }
+
+    .catalog-wishlist-button:hover {
+        background-color: #eff6ff;
+        border-color: #2563eb;
+    }
+
+    .catalog-wishlist-button[data-wishlisted="true"] {
+        background-color: #fff1f2;
+        border-color: #fda4af;
+        color: #be123c;
+    }
+
+    .catalog-wishlist-button[data-wishlisted="true"]:hover {
+        background-color: #ffe4e6;
+        border-color: #be123c;
+    }
+
+    html.dark .catalog-wishlist-button {
+        background-color: #121f33;
+        border-color: #475569;
+        color: #93c5fd;
+    }
+
+    html.dark .catalog-wishlist-button:hover {
+        background-color: #1e3a5f;
+        border-color: #93c5fd;
+    }
+
+    html.dark
+    .catalog-wishlist-button[data-wishlisted="true"] {
+        background-color: #482334;
+        border-color: #be123c;
+        color: #fda4af;
+    }
+
+    html.dark
+    .catalog-wishlist-button[data-wishlisted="true"]:hover {
+        background-color: #5b293d;
+        border-color: #fda4af;
+    }
+
+    /* Equipment details showcase */
+
+    .equipment-showcase {
+        border-radius: 20px;
+    }
+
+    .equipment-showcase .equipment-detail-media {
+        height: clamp(16rem, 30vw, 25rem);
+        border-radius: 16px;
+    }
+
+    .equipment-showcase .equipment-detail-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* Accessible interactive elements */
+
+    .catalog-card a:focus-visible,
+    .catalog-wishlist-button:focus-visible,
+    .catalog-filter-panel :is(
+        input,
+        button,
+        select,
+        summary,
+        a
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+}
+
+/* ==========================================
+   INTERACTIVE MOTION
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .catalog-card {
+        transition:
+            border-color 180ms ease,
+            box-shadow 180ms ease,
+            transform 180ms ease;
+    }
+
+    .catalog-wishlist-button {
+        transition:
+            background-color 160ms ease,
+            border-color 160ms ease,
+            color 160ms ease;
+    }
+
+    .catalog-wishlist-button svg {
+        transition: transform 180ms ease;
+    }
+
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .catalog-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .catalog-wishlist-button:hover svg {
+        transform: scale(1.12);
+    }
+
+    .catalog-details-button:hover {
+        box-shadow:
+            0 6px 15px rgb(37 99 235 / 20%);
+    }
+
+}
+
+/* ==========================================
+   MOBILE CATALOG
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .catalog-card {
+        border-radius: 14px;
+    }
+
+    .catalog-card .equipment-card-media {
+        height: 13rem;
+        border-radius: 13px 13px 0 0;
+    }
+
+    .catalog-filter-panel {
+        padding: 1rem;
+        border-radius: 14px;
+    }
+
+    .equipment-showcase {
+        border-radius: 14px;
+    }
+
+    .equipment-showcase .equipment-detail-media {
+        height: 15rem;
+        min-height: 15rem;
+    }
+
+    .catalog-count dd {
+        font-size: 1.5rem;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .catalog-card,
+    .catalog-wishlist-button,
+    .catalog-wishlist-button svg {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .catalog-card,
+    .catalog-count,
+    .catalog-model-label,
+    .catalog-wishlist-button,
+    .catalog-details-button,
+    .catalog-availability {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .catalog-card a:focus-visible,
+    .catalog-wishlist-button:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM RESERVATION MANAGEMENT
+   ================================================== */
+
+@media screen {
+
+    /* Reservation workspace */
+
+    .reservations-page {
+        min-width: 0;
+    }
+
+    #reservation-history {
+        scroll-margin-top: 1.5rem;
+    }
+
+    /* Filter panel */
+
+    .reservation-filter-panel {
+        border-radius: 18px;
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+    }
+
+    .reservation-panel-icon {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    html.dark .reservation-panel-icon {
+        background-color: #1e3a5f;
+        color: #93c5fd;
+    }
+
+    .reservation-filter-panel select {
+        min-height: 46px;
+        border-radius: 10px;
+    }
+
+    /* Reservation table */
+
+    .reservation-history-table {
+        border-radius: 18px;
+        border-color: var(--ui-border);
+        background-color: var(--ui-surface);
+    }
+
+    .reservation-history-table table {
+        width: 100%;
+        min-width: 56rem;
+        border-collapse: collapse;
+    }
+
+    .responsive-table.reservation-history-table table {
+        min-width: max(100%, 56rem);
+    }
+
+    .reservation-history-table thead th {
+        padding-block: 1rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .reservation-history-table tbody :is(th, td) {
+        padding-block: 1.25rem;
+        vertical-align: middle;
+    }
+
+    .reservation-history-table tbody th {
+        min-width: 12rem;
+    }
+
+    .reservation-history-table tbody td:nth-child(2) {
+        min-width: 13rem;
+    }
+
+    .reservation-history-table tbody td:nth-child(3) {
+        min-width: 9rem;
+    }
+
+    .reservation-history-table tbody td:last-child {
+        min-width: 12rem;
+    }
+
+    /* Booking date indicators */
+
+    .reservation-history-table
+    .dashboard-calendar-date {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    html.dark
+    .reservation-history-table
+    .dashboard-calendar-date {
+        background-color: #1e3a5f;
+        color: #bfdbfe;
+    }
+
+    .reservation-history-table time {
+        font-variant-numeric: tabular-nums;
+        line-height: 1.6;
+    }
+
+    /* Primary reservation actions */
+
+    .reservation-action-primary {
+        min-height: 44px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+        border-radius: 10px;
+
+        box-shadow:
+            0 3px 8px rgb(37 99 235 / 14%);
+    }
+
+    .reservation-action-primary:hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    /* Secondary reservation actions */
+
+    .reservation-action-secondary {
+        min-height: 44px;
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        color: #1d4ed8;
+        border-radius: 10px;
+    }
+
+    .reservation-action-secondary:hover {
+        background-color: #eff6ff;
+        border-color: #2563eb;
+    }
+
+    html.dark .reservation-action-secondary {
+        background-color: #121f33;
+        border-color: #475569;
+        color: #93c5fd;
+    }
+
+    html.dark .reservation-action-secondary:hover {
+        background-color: #1e3a5f;
+        border-color: #93c5fd;
+    }
+
+    /* Cancellation actions */
+
+    .reservation-action-danger {
+        min-height: 44px;
+        background-color: #fff7f7;
+        border-color: #fca5a5;
+        color: #b91c1c;
+        border-radius: 10px;
+    }
+
+    .reservation-action-danger:hover {
+        background-color: #fee2e2;
+        border-color: #b91c1c;
+    }
+
+    html.dark .reservation-action-danger {
+        background-color: #351e2a;
+        border-color: #b45353;
+        color: #fca5a5;
+    }
+
+    html.dark .reservation-action-danger:hover {
+        background-color: #482334;
+        border-color: #fca5a5;
+    }
+
+    .reservation-action-primary,
+    .reservation-action-secondary,
+    .reservation-action-danger {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    /* Accessible keyboard focus */
+
+    .reservations-page :is(
+        button,
+        a,
+        select,
+        [tabindex]
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+    .reservations-page
+    .dashboard-hero a:focus-visible {
+        outline-color: #ffffff;
+    }
+
+}
+
+/* ==========================================
+   SMOOTH INTERACTIONS
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .reservation-action-primary,
+    .reservation-action-secondary,
+    .reservation-action-danger {
+        transition:
+            background-color 160ms ease,
+            border-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .reservation-action-primary svg {
+        transition: transform 160ms ease;
+    }
+
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .reservation-action-primary:hover svg {
+        transform: translateX(3px);
+    }
+
+    .reservation-action-primary:hover {
+        box-shadow:
+            0 6px 14px rgb(37 99 235 / 20%);
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE RESERVATION PAGE
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .reservation-filter-panel {
+        padding: 1rem;
+        border-radius: 14px;
+    }
+
+    .reservation-filter-panel select {
+        font-size: 16px;
+    }
+
+    .reservation-history-table {
+        border-radius: 14px;
+        overflow-x: auto;
+    }
+
+    .reservation-history-table tbody :is(th, td) {
+        padding: 1rem;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reservation-action-primary,
+    .reservation-action-secondary,
+    .reservation-action-danger,
+    .reservation-action-primary svg {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .reservation-filter-panel,
+    .reservation-history-table,
+    .reservation-action-primary,
+    .reservation-action-secondary,
+    .reservation-action-danger,
+    .reservation-panel-icon {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .reservations-page :focus-visible,
+    .reservations-page
+    .dashboard-hero a:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM BOOKING EXPERIENCE
+   ================================================== */
+
+@media screen {
+
+    /* Main reservation page */
+
+    .reservation-create-page {
+        min-width: 0;
+    }
+
+    /* ==========================================
+       BOOKING PROCESS
+       ========================================== */
+
+    .booking-process-step {
+        min-width: 0;
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        box-shadow: var(--ui-shadow);
+    }
+
+    .booking-process-step[aria-current="step"] {
+        background-color: #eff6ff;
+        border-color: #93c5fd;
+
+        box-shadow:
+            inset 3px 0 0 #2563eb;
+    }
+
+    html.dark
+    .booking-process-step[aria-current="step"] {
+        background-color: #122641;
+        border-color: #3b82f6;
+
+        box-shadow:
+            inset 3px 0 0 #93c5fd;
+    }
+
+    .booking-step-number {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        font-variant-numeric: tabular-nums;
+    }
+
+    html.dark .booking-step-number {
+        background-color: #1e3a5f;
+        color: #93c5fd;
+    }
+
+    .booking-process-step:not(
+        [aria-current="step"]
+    ) .booking-step-number {
+        background-color: #e2e8f0;
+        color: #475569;
+    }
+
+    html.dark
+    .booking-process-step:not(
+        [aria-current="step"]
+    ) .booking-step-number {
+        background-color: #29384f;
+        color: #cbd5e1;
+    }
+
+    /* ==========================================
+       MAIN BOOKING FORM
+       ========================================== */
+
+    .booking-form-card,
+    .booking-equipment-card,
+    .booking-schedule-card {
+        min-width: 0;
+        border-radius: 18px;
+    }
+
+    .booking-field-panel {
+        min-width: 0;
+        background-color: #f8faff;
+        border-color: var(--ui-border);
+    }
+
+    html.dark .booking-field-panel {
+        background-color: #121f33;
+        border-color: var(--ui-border);
+    }
+
+    /* Date and time fields */
+
+    .booking-datetime-input {
+        display: block;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        min-height: 52px;
+        padding: 0.75rem 1rem;
+
+        background-color: var(--ui-surface);
+        border-color: #94a3b8;
+        color: var(--ui-text);
+
+        border-radius: 12px;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    html.dark .booking-datetime-input {
+        background-color: #101d30;
+        border-color: #64748b;
+        color: #f8fafc;
+        color-scheme: dark;
+    }
+
+    .booking-datetime-input:not(
+        [aria-invalid="true"]
+    ):focus {
+        border-color: var(--ui-focus);
+
+        box-shadow:
+            0 0 0 3px rgb(37 99 235 / 10%);
+    }
+
+    .booking-datetime-input[aria-invalid="true"] {
+        border-color: #b91c1c;
+    }
+
+    html.dark
+    .booking-datetime-input[aria-invalid="true"] {
+        border-color: #fca5a5;
+    }
+
+    /* ==========================================
+       SCHEDULE INFORMATION
+       ========================================== */
+
+    .booking-information {
+        background-color: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+    html.dark .booking-information {
+        background-color: #122641;
+        border-color: #334e73;
+    }
+
+    #reservation-conflict {
+        overflow-wrap: anywhere;
+        border-radius: 12px;
+    }
+
+    html.dark #reservation-conflict {
+        background-color: #3a2b16;
+        border-color: #b45309;
+        color: #fcd34d;
+    }
+
+    /* ==========================================
+       FACULTY OPTIONS
+       ========================================== */
+
+    .booking-faculty-panel {
+        background-color: #f5f3ff;
+        border-color: #ddd6fe;
+    }
+
+    .booking-faculty-icon {
+        background-color: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .booking-faculty-panel input[type="checkbox"] {
+        accent-color: #6d28d9;
+    }
+
+    html.dark .booking-faculty-panel {
+        background-color: #251e3b;
+        border-color: #59477c;
+    }
+
+    html.dark .booking-faculty-icon {
+        background-color: #332653;
+        color: #c4b5fd;
+    }
+
+    /* ==========================================
+       EQUIPMENT SUMMARY
+       ========================================== */
+
+    .booking-equipment-media {
+        height: 14rem;
+        min-height: 10rem;
+        border-radius: 14px;
+    }
+
+    .booking-equipment-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .booking-equipment-card h3 {
+        line-height: 1.4;
+        letter-spacing: -0.025em;
+    }
+
+    .booking-equipment-card dl {
+        border-color: var(--ui-border);
+    }
+
+    /* ==========================================
+       EXISTING BOOKING WINDOWS
+       ========================================== */
+
+    .booking-window {
+        min-width: 0;
+        border-inline-start: 3px solid #d97706;
+        border-radius: 12px;
+    }
+
+    html.dark .booking-window {
+        border-inline-start-color: #fbbf24;
+    }
+
+    .booking-window time {
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==========================================
+       SUBMISSION BUTTONS
+       ========================================== */
+
+    .booking-submit-panel {
+        border-color: var(--ui-border);
+    }
+
+    .booking-submit-button {
+        min-height: 48px;
+        max-width: 100%;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+        border-radius: 12px;
+        text-align: center;
+        white-space: normal;
+
+        box-shadow:
+            0 4px 12px rgb(37 99 235 / 18%);
+    }
+
+    .booking-submit-button:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    .booking-submit-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        box-shadow: none;
+    }
+
+    /* ==========================================
+       KEYBOARD ACCESSIBILITY
+       ========================================== */
+
+    .reservation-create-page :is(
+        input,
+        button,
+        a,
+        select
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+}
+
+/* ==========================================
+   SUBTLE INTERACTIONS
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .booking-field-panel {
+        transition:
+            border-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .booking-datetime-input {
+        transition:
+            border-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .booking-submit-button {
+        transition:
+            background-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .booking-submit-button svg {
+        transition: transform 160ms ease;
+    }
+
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .booking-submit-button:not(:disabled):hover {
+        box-shadow:
+            0 8px 20px rgb(37 99 235 / 22%);
+    }
+
+    .booking-submit-button:not(:disabled):hover svg {
+        transform: translateX(3px);
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE BOOKING PAGE
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .booking-form-card,
+    .booking-equipment-card,
+    .booking-schedule-card {
+        border-radius: 14px;
+    }
+
+    .booking-field-panel {
+        padding: 1rem;
+    }
+
+    .booking-datetime-input {
+        font-size: 16px;
+        padding: 0.75rem;
+    }
+
+    .booking-equipment-media {
+        height: 12rem;
+    }
+
+    .booking-submit-button {
+        width: 100%;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY PREFERENCES
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .booking-field-panel,
+    .booking-datetime-input,
+    .booking-submit-button,
+    .booking-submit-button svg {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .booking-process-step,
+    .booking-field-panel,
+    .booking-step-number,
+    .booking-information,
+    .booking-faculty-panel,
+    .booking-submit-button,
+    .booking-window {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .booking-process-step[aria-current="step"] {
+        border: 2px solid Highlight;
+    }
+
+    .reservation-create-page :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM RESERVATION TRACKING
+   ================================================== */
+
+@media screen {
+
+    /* Main details layout */
+
+    .reservation-detail-page {
+        min-width: 0;
+    }
+
+    .reservation-detail-card {
+        min-width: 0;
+        border-radius: 18px;
+    }
+
+    /* ==========================================
+       SUMMARY PROGRESS
+       ========================================== */
+
+    .reservation-summary-progress {
+        display: block;
+        width: 100%;
+        height: 12px;
+        border-radius: 9999px;
+        background-color: rgb(255 255 255 / 20%);
+    }
+
+    .reservation-summary-progress::-webkit-progress-bar {
+        background-color: rgb(255 255 255 / 20%);
+        border-radius: 9999px;
+    }
+
+    .reservation-summary-progress::-webkit-progress-value,
+    html.dark .reservation-summary-progress::-webkit-progress-value {
+        background:
+            linear-gradient(
+                90deg,
+                #93c5fd,
+                #ffffff
+            );
+
+        border-radius: 9999px;
+    }
+
+    .reservation-summary-progress::-moz-progress-bar,
+    html.dark .reservation-summary-progress::-moz-progress-bar {
+        background:
+            linear-gradient(
+                90deg,
+                #93c5fd,
+                #ffffff
+            );
+
+        border-radius: 9999px;
+    }
+
+    /* ==========================================
+       BOOKING DATE CARDS
+       ========================================== */
+
+    .reservation-date-card {
+        min-width: 0;
+        border-radius: 16px;
+    }
+
+    .reservation-date-tile {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .reservation-date-card[data-tone="blue"] {
+        border-inline-start: 4px solid #2563eb;
+    }
+
+    .reservation-date-card[data-tone="amber"] {
+        border-inline-start: 4px solid #d97706;
+    }
+
+    .reservation-date-card[data-tone="amber"]
+    .reservation-date-tile {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    html.dark .reservation-date-tile {
+        background-color: #1e3a5f;
+        color: #bfdbfe;
+    }
+
+    html.dark
+    .reservation-date-card[data-tone="amber"]
+    .reservation-date-tile {
+        background-color: #423319;
+        color: #fcd34d;
+    }
+
+    html.dark
+    .reservation-date-card[data-tone="blue"] {
+        border-inline-start-color: #60a5fa;
+    }
+
+    html.dark
+    .reservation-date-card[data-tone="amber"] {
+        border-inline-start-color: #fbbf24;
+    }
+
+    /* ==========================================
+       EQUIPMENT SUMMARY
+       ========================================== */
+
+    .reservation-equipment-preview {
+        min-width: 0;
+        background-color: #f8faff;
+        border-color: var(--ui-border);
+    }
+
+    html.dark .reservation-equipment-preview {
+        background-color: #121f33;
+        border-color: var(--ui-border);
+    }
+
+    .reservation-equipment-media {
+        height: 10rem;
+        min-height: 10rem;
+        padding: 1rem;
+        border-radius: 12px;
+    }
+
+    .reservation-equipment-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* ==========================================
+       OVERDUE AND DECISION MESSAGES
+       ========================================== */
+
+    .reservation-overdue-alert,
+    .reservation-decision-note {
+        border-inline-start-width: 4px;
+        border-inline-start-color: #dc2626;
+    }
+
+    html.dark .reservation-overdue-alert,
+    html.dark .reservation-decision-note {
+        background-color: #351e2a;
+        border-color: #b45353;
+        border-inline-start-color: #f87171;
+        color: #fecaca;
+    }
+
+    /* ==========================================
+       PREMIUM RESERVATION TIMELINE
+       ========================================== */
+
+    .premium-reservation-timeline {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .premium-timeline-step {
+        position: relative;
+
+        display: grid;
+
+        grid-template-columns:
+            2.5rem minmax(0, 1fr);
+
+        gap: 0.875rem;
+
+        padding-bottom: 1.5rem;
+        min-width: 0;
+    }
+
+    .premium-timeline-step:last-child {
+        padding-bottom: 0;
+    }
+
+    /* Connection between stages */
+
+    .premium-timeline-step:not(:last-child)::before {
+        content: '';
+
+        position: absolute;
+        top: 2.5rem;
+        bottom: 0;
+        left: calc(1.25rem - 1px);
+
+        width: 2px;
+
+        background-color: var(--ui-border);
+    }
+
+    .premium-timeline-step[data-stage="complete"]:not(:last-child)::before {
+        background-color: #059669;
+    }
+
+    html.dark
+    .premium-timeline-step[data-stage="complete"]:not(:last-child)::before {
+        background-color: #34d399;
+    }
+
+    /* Timeline markers */
+
+    .premium-timeline-marker {
+        position: relative;
+        z-index: 1;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 2.5rem;
+        height: 2.5rem;
+
+        flex-shrink: 0;
+        border-radius: 50%;
+
+        background-color: #e2e8f0;
+        color: #475569;
+
+        border: 2px solid var(--ui-surface);
+    }
+
+    /* Completed stages */
+
+    .premium-timeline-step[data-stage="complete"]
+    .premium-timeline-marker {
+        background-color: #047857;
+        color: #ffffff;
+
+        box-shadow:
+            0 0 0 3px #d1fae5;
+    }
+
+    /* Waiting stages */
+
+    .premium-timeline-step[data-stage="waiting"]
+    .premium-timeline-marker {
+        background-color: #e2e8f0;
+        color: #475569;
+    }
+
+    /* Cancelled or rejected stages */
+
+    .premium-timeline-step[data-stage="terminated"]
+    .premium-timeline-marker {
+        background-color: #b91c1c;
+        color: #ffffff;
+
+        box-shadow:
+            0 0 0 3px #fee2e2;
+    }
+
+    /* Timeline card */
+
+    .premium-timeline-content {
+        min-width: 0;
+        background-color: #f8faff;
+        border-color: var(--ui-border);
+        overflow-wrap: anywhere;
+    }
+
+    .premium-timeline-step[data-stage="complete"]
+    .premium-timeline-content {
+        border-inline-start: 3px solid #059669;
+    }
+
+    .premium-timeline-step[data-stage="terminated"]
+    .premium-timeline-content {
+        background-color: #fef2f2;
+        border-color: #fecaca;
+        border-inline-start: 3px solid #dc2626;
+        color: #991b1b;
+    }
+
+    /* Dark theme timeline */
+
+    html.dark .premium-timeline-marker {
+        background-color: #29384f;
+        color: #cbd5e1;
+    }
+
+    html.dark
+    .premium-timeline-step[data-stage="complete"]
+    .premium-timeline-marker {
+        background-color: #065f46;
+        color: #d1fae5;
+
+        box-shadow:
+            0 0 0 3px #123e35;
+    }
+
+    html.dark
+    .premium-timeline-step[data-stage="waiting"]
+    .premium-timeline-marker {
+        background-color: #29384f;
+        color: #cbd5e1;
+    }
+
+    html.dark
+    .premium-timeline-step[data-stage="terminated"]
+    .premium-timeline-marker {
+        background-color: #991b1b;
+        color: #fee2e2;
+
+        box-shadow:
+            0 0 0 3px #482334;
+    }
+
+    html.dark .premium-timeline-content {
+        background-color: #121f33;
+        border-color: var(--ui-border);
+    }
+
+    html.dark
+    .premium-timeline-step[data-stage="complete"]
+    .premium-timeline-content {
+        border-inline-start-color: #34d399;
+    }
+
+    html.dark
+    .premium-timeline-step[data-stage="terminated"]
+    .premium-timeline-content {
+        background-color: #351e2a;
+        border-color: #b45353;
+        border-inline-start-color: #f87171;
+        color: #fecaca;
+    }
+
+    .premium-timeline-content time {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================
+       KEYBOARD ACCESSIBILITY
+       ========================================== */
+
+    .reservation-detail-page :is(
+        a,
+        button,
+        input,
+        select
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+}
+
+/* ==========================================
+   MOBILE RESERVATION TRACKING
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .reservation-detail-card,
+    .reservation-date-card {
+        border-radius: 14px;
+    }
+
+    .reservation-equipment-media {
+        min-height: 12rem;
+        height: 12rem;
+    }
+
+    .premium-timeline-step {
+        grid-template-columns:
+            2rem minmax(0, 1fr);
+
+        gap: 0.625rem;
+        padding-bottom: 1.25rem;
+    }
+
+    .premium-timeline-marker {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .premium-timeline-marker svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .premium-timeline-step:not(:last-child)::before {
+        top: 2rem;
+        left: calc(1rem - 1px);
+    }
+
+    .premium-timeline-content {
+        padding: 0.875rem;
+    }
+
+    .reservation-date-tile {
+        min-width: 3.5rem;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY PREFERENCES
+   ========================================== */
+
+@media (forced-colors: active) {
+
+    .reservation-detail-card,
+    .reservation-date-card,
+    .reservation-date-tile,
+    .reservation-equipment-preview,
+    .premium-timeline-content,
+    .premium-timeline-marker {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .premium-timeline-step[data-stage="complete"]
+    .premium-timeline-marker {
+        border: 2px solid Highlight;
+    }
+
+    .premium-timeline-step:not(:last-child)::before {
+        background-color: CanvasText;
+    }
+
+    .reservation-detail-page :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reservation-detail-page *,
+    .reservation-detail-page *::before,
+    .reservation-detail-page *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM LAB MANAGER RESERVATION QUEUE
+   ================================================== */
+
+@media screen {
+
+    .reservation-queue-page {
+        min-width: 0;
+    }
+
+    /* ==========================================
+       MANAGEMENT COLOR ACCENTS
+       ========================================== */
+
+    .reservation-queue-page [data-tone="blue"] {
+        --queue-accent: #1d4ed8;
+        --queue-tint: #dbeafe;
+    }
+
+    .reservation-queue-page [data-tone="emerald"] {
+        --queue-accent: #047857;
+        --queue-tint: #d1fae5;
+    }
+
+    .reservation-queue-page [data-tone="amber"] {
+        --queue-accent: #92400e;
+        --queue-tint: #fef3c7;
+    }
+
+    .reservation-queue-page [data-tone="rose"] {
+        --queue-accent: #be123c;
+        --queue-tint: #ffe4e6;
+    }
+
+    .reservation-queue-page [data-tone="violet"] {
+        --queue-accent: #6d28d9;
+        --queue-tint: #ede9fe;
+    }
+
+    html.dark
+    .reservation-queue-page [data-tone="blue"] {
+        --queue-accent: #93c5fd;
+        --queue-tint: #1e3a5f;
+    }
+
+    html.dark
+    .reservation-queue-page [data-tone="emerald"] {
+        --queue-accent: #6ee7b7;
+        --queue-tint: #123e35;
+    }
+
+    html.dark
+    .reservation-queue-page [data-tone="amber"] {
+        --queue-accent: #fcd34d;
+        --queue-tint: #423319;
+    }
+
+    html.dark
+    .reservation-queue-page [data-tone="rose"] {
+        --queue-accent: #fda4af;
+        --queue-tint: #482334;
+    }
+
+    html.dark
+    .reservation-queue-page [data-tone="violet"] {
+        --queue-accent: #c4b5fd;
+        --queue-tint: #332653;
+    }
+
+    /* ==========================================
+       QUEUE STATISTIC CARDS
+       ========================================== */
+
+    .reservation-queue-page .queue-stat-card,
+    html.dark .reservation-queue-page .queue-stat-card {
+        min-width: 0;
+        min-height: 9rem;
+        border-radius: 16px;
+
+        border-top: 3px solid
+            var(--queue-accent, #2563eb);
+    }
+
+    .queue-stat-icon {
+        background-color:
+            var(--queue-tint, #dbeafe);
+
+        color:
+            var(--queue-accent, #1d4ed8);
+    }
+
+    .queue-stat-card .stat-number {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+    }
+
+    /* ==========================================
+       MANAGEMENT SHORTCUTS
+       ========================================== */
+
+    .queue-shortcut {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+        box-shadow: var(--ui-shadow);
+    }
+
+    .queue-shortcut:hover {
+        border-color: var(--ui-focus);
+    }
+
+    /* ==========================================
+       FILTER PANEL
+       ========================================== */
+
+    .queue-filter-panel {
+        min-width: 0;
+        border-radius: 18px;
+    }
+
+    .queue-filter-panel select,
+    .queue-filter-panel input {
+        min-height: 46px;
+        border-radius: 10px;
+    }
+
+    .queue-search-input {
+        padding-left: 2.75rem;
+    }
+
+    /* ==========================================
+       BULK ACTION PANEL
+       ========================================== */
+
+    .queue-bulk-panel {
+        min-width: 0;
+        border-radius: 18px;
+
+        border-inline-start: 4px solid #7c3aed;
+    }
+
+    html.dark .queue-bulk-panel {
+        border-inline-start-color: #a78bfa;
+    }
+
+    .queue-bulk-panel select,
+    .queue-bulk-panel input {
+        min-height: 46px;
+        border-radius: 10px;
+    }
+
+    .queue-bulk-button {
+        background:
+            linear-gradient(
+                135deg,
+                #6d28d9,
+                #5b21b6
+            );
+
+        color: #ffffff;
+        text-align: center;
+
+        box-shadow:
+            0 4px 12px rgb(109 40 217 / 15%);
+    }
+
+    .queue-bulk-button:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #5b21b6,
+                #4c1d95
+            );
+    }
+
+    /* ==========================================
+       RESERVATION QUEUE TABLE
+       ========================================== */
+
+    .queue-table {
+        min-width: 0;
+        max-width: 100%;
+        border-radius: 18px;
+        border-color: var(--ui-border);
+        background-color: var(--ui-surface);
+    }
+
+    .responsive-table.queue-table table {
+        width: 100%;
+        min-width: max(100%, 78rem);
+        table-layout: auto;
+        border-collapse: collapse;
+    }
+
+    .queue-table thead th {
+        padding: 1rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .queue-table tbody :is(th, td) {
+        padding: 1.25rem 1rem;
+        vertical-align: top;
+    }
+
+    .queue-table .queue-selection-cell {
+        width: 3rem;
+        min-width: 3rem;
+        text-align: center;
+    }
+
+    .queue-selection-cell input[type="checkbox"] {
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+
+    .queue-table tbody th {
+        min-width: 13rem;
+    }
+
+    .queue-table tbody td:nth-child(3) {
+        min-width: 11rem;
+    }
+
+    .queue-table tbody td:nth-child(4) {
+        min-width: 14rem;
+    }
+
+    .queue-table tbody td:nth-child(5) {
+        min-width: 9rem;
+    }
+
+    .queue-table tbody td:nth-child(6) {
+        min-width: 13rem;
+    }
+
+    .queue-table tbody td:last-child {
+        min-width: 15rem;
+    }
+
+    .queue-table time {
+        line-height: 1.6;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Overdue row indicator */
+
+    .queue-reservation-row[data-overdue="true"]
+    .queue-selection-cell {
+        box-shadow:
+            inset 3px 0 0 #dc2626;
+    }
+
+    html.dark
+    .queue-reservation-row[data-overdue="true"]
+    .queue-selection-cell {
+        box-shadow:
+            inset 3px 0 0 #f87171;
+    }
+
+    /* ==========================================
+       BORROWER AVATARS
+       ========================================== */
+
+    .queue-borrower-avatar {
+        background:
+            linear-gradient(
+                135deg,
+                #dbeafe,
+                #e0e7ff
+            );
+
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    html.dark .queue-borrower-avatar {
+        background:
+            linear-gradient(
+                135deg,
+                #1e3a5f,
+                #332653
+            );
+
+        color: #dbeafe;
+        border-color: #475569;
+    }
+
+    /* ==========================================
+       FACULTY PRIORITY LABEL
+       ========================================== */
+
+    .queue-faculty-label {
+        background-color: #ede9fe;
+        color: #6d28d9;
+        line-height: 1.5;
+    }
+
+    html.dark .queue-faculty-label {
+        background-color: #332653;
+        color: #c4b5fd;
+    }
+
+    /* ==========================================
+       DOCUMENT COMPLIANCE
+       ========================================== */
+
+    .queue-compliance-panel {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .queue-compliance-panel[data-compliance="complete"] {
+        background-color: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #065f46;
+    }
+
+    .queue-compliance-panel[data-compliance="missing"] {
+        background-color: #fff1f2;
+        border-color: #fecdd3;
+        color: #9f1239;
+    }
+
+    html.dark
+    .queue-compliance-panel[data-compliance="complete"] {
+        background-color: #123e35;
+        border-color: #166534;
+        color: #a7f3d0;
+    }
+
+    html.dark
+    .queue-compliance-panel[data-compliance="missing"] {
+        background-color: #351e2a;
+        border-color: #b45353;
+        color: #fecaca;
+    }
+
+    /* ==========================================
+       MANAGEMENT ACTIONS
+       ========================================== */
+
+    .queue-action-stack {
+        min-width: 13rem;
+    }
+
+    .queue-action-panel {
+        min-width: 0;
+        border-color: var(--ui-border);
+        background-color: #f8faff;
+    }
+
+    html.dark .queue-action-panel {
+        background-color: #121f33;
+        border-color: var(--ui-border);
+    }
+
+    .queue-action-panel input,
+    .queue-action-panel select,
+    .queue-action-panel textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .queue-approve-button {
+        background:
+            linear-gradient(
+                135deg,
+                #047857,
+                #065f46
+            );
+
+        color: #ffffff;
+
+        box-shadow:
+            0 3px 8px rgb(4 120 87 / 15%);
+    }
+
+    .queue-approve-button:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #065f46,
+                #064e3b
+            );
+    }
+
+    .queue-reject-button {
+        background:
+            linear-gradient(
+                135deg,
+                #b91c1c,
+                #991b1b
+            );
+
+        color: #ffffff;
+    }
+
+    .queue-reject-button:not(:disabled):hover {
+        background-color: #7f1d1d;
+        background-image: none;
+    }
+
+    .queue-handover-button {
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+    }
+
+    .queue-handover-button:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    .queue-approve-button,
+    .queue-reject-button,
+    .queue-handover-button,
+    .queue-bulk-button {
+        min-height: 44px;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    .queue-approve-button:disabled,
+    .queue-handover-button:disabled,
+    .queue-bulk-button:disabled {
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* ==========================================
+       KEYBOARD ACCESSIBILITY
+       ========================================== */
+
+    .reservation-queue-page :is(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        [tabindex]
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+}
+
+/* ==========================================
+   INTERACTIVE MOTION
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .queue-stat-card,
+    .queue-shortcut {
+        transition:
+            border-color 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    .queue-approve-button,
+    .queue-reject-button,
+    .queue-handover-button,
+    .queue-bulk-button {
+        transition:
+            background-color 160ms ease,
+            box-shadow 160ms ease,
+            border-color 160ms ease;
+    }
+
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .queue-shortcut:hover {
+        box-shadow:
+            0 8px 24px rgb(37 99 235 / 10%);
+    }
+
+    .queue-approve-button:not(:disabled):hover {
+        box-shadow:
+            0 6px 12px rgb(4 120 87 / 20%);
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE MANAGEMENT WORKSPACE
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .queue-stat-card,
+    .queue-filter-panel,
+    .queue-bulk-panel,
+    .queue-table {
+        border-radius: 14px;
+    }
+
+    .reservation-queue-page .queue-stat-card {
+        min-height: 7rem;
+    }
+
+    .queue-filter-panel,
+    .queue-bulk-panel {
+        padding: 1rem;
+    }
+
+    .queue-filter-panel input,
+    .queue-filter-panel select,
+    .queue-bulk-panel input,
+    .queue-bulk-panel select {
+        font-size: 16px;
+    }
+
+    .queue-table {
+        overflow-x: auto;
+    }
+
+    .queue-table tbody :is(th, td) {
+        padding: 1rem;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY PREFERENCES
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reservation-queue-page *,
+    .reservation-queue-page *::before,
+    .reservation-queue-page *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .queue-stat-card,
+    .queue-shortcut,
+    .queue-filter-panel,
+    .queue-bulk-panel,
+    .queue-table,
+    .queue-action-panel,
+    .queue-compliance-panel,
+    .queue-approve-button,
+    .queue-reject-button,
+    .queue-handover-button,
+    .queue-bulk-button {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .queue-reservation-row[data-overdue="true"]
+    .queue-selection-cell {
+        border-inline-start: 3px solid Highlight;
+    }
+
+    .reservation-queue-page :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM NOTIFICATION CENTER
+   ================================================== */
+
+@media screen {
+
+    .notification-center {
+        min-width: 0;
+    }
+
+    /* ==========================================
+       NOTIFICATION COLOR ACCENTS
+       ========================================== */
+
+    .notification-center [data-tone="blue"] {
+        --notification-accent: #1d4ed8;
+        --notification-tint: #dbeafe;
+    }
+
+    .notification-center [data-tone="amber"] {
+        --notification-accent: #92400e;
+        --notification-tint: #fef3c7;
+    }
+
+    .notification-center [data-tone="emerald"] {
+        --notification-accent: #047857;
+        --notification-tint: #d1fae5;
+    }
+
+    html.dark
+    .notification-center [data-tone="blue"] {
+        --notification-accent: #93c5fd;
+        --notification-tint: #1e3a5f;
+    }
+
+    html.dark
+    .notification-center [data-tone="amber"] {
+        --notification-accent: #fcd34d;
+        --notification-tint: #423319;
+    }
+
+    html.dark
+    .notification-center [data-tone="emerald"] {
+        --notification-accent: #6ee7b7;
+        --notification-tint: #123e35;
+    }
+
+    /* ==========================================
+       INBOX OVERVIEW CARDS
+       ========================================== */
+
+    .notification-center .notification-stat-card,
+    html.dark .notification-center .notification-stat-card {
+        min-width: 0;
+        min-height: 8.5rem;
+        border-radius: 16px;
+
+        border-top: 3px solid
+            var(--notification-accent, #2563eb);
+    }
+
+    .notification-stat-icon {
+        background-color:
+            var(--notification-tint, #dbeafe);
+
+        color:
+            var(--notification-accent, #1d4ed8);
+    }
+
+    .notification-stat-card .stat-number {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+    }
+
+    /* ==========================================
+       NOTIFICATION MESSAGE CARDS
+       ========================================== */
+
+    .notification-center .premium-notification {
+        position: relative;
+        min-width: 0;
+
+        background-color: var(--ui-surface);
+        border-color: var(--ui-border);
+
+        border-inline-start: 4px solid #cbd5e1;
+        border-radius: 16px;
+
+        box-shadow: var(--ui-shadow);
+    }
+
+    .notification-center
+    .premium-notification[data-unread="true"] {
+        border-color: #bfdbfe;
+        border-inline-start-color: #2563eb;
+
+        background:
+            linear-gradient(
+                120deg,
+                #f0f6ff,
+                #ffffff 65%
+            );
+    }
+
+    html.dark
+    .notification-center
+    .premium-notification {
+        background-color: #172338;
+        border-color: #3c4b63;
+        border-inline-start-color: #64748b;
+    }
+
+    html.dark
+    .notification-center
+    .premium-notification[data-unread="true"] {
+        background:
+            linear-gradient(
+                120deg,
+                #162c49,
+                #172338 65%
+            );
+
+        border-color: #334e73;
+        border-inline-start-color: #60a5fa;
+    }
+
+    /* ==========================================
+       NOTIFICATION ICONS
+       ========================================== */
+
+    .notification-message-icon {
+        background-color: #e2e8f0;
+        color: #475569;
+    }
+
+    .premium-notification[data-unread="true"]
+    .notification-message-icon {
+        background:
+            linear-gradient(
+                135deg,
+                #dbeafe,
+                #bfdbfe
+            );
+
+        color: #1d4ed8;
+    }
+
+    html.dark .notification-message-icon {
+        background-color: #29384f;
+        color: #cbd5e1;
+    }
+
+    html.dark
+    .premium-notification[data-unread="true"]
+    .notification-message-icon {
+        background:
+            linear-gradient(
+                135deg,
+                #1e3a5f,
+                #244774
+            );
+
+        color: #93c5fd;
+    }
+
+    /* ==========================================
+       READ AND UNREAD INDICATORS
+       ========================================== */
+
+    .notification-state-unread {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .notification-unread-dot {
+        background-color: #2563eb;
+    }
+
+    .notification-state-read {
+        background-color: #e2e8f0;
+        color: #475569;
+    }
+
+    html.dark .notification-state-unread {
+        background-color: #1e3a5f;
+        color: #bfdbfe;
+    }
+
+    html.dark .notification-unread-dot {
+        background-color: #93c5fd;
+    }
+
+    html.dark .notification-state-read {
+        background-color: #29384f;
+        color: #cbd5e1;
+    }
+
+    /* ==========================================
+       MESSAGE CONTENT
+       ========================================== */
+
+    .notification-message-body {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        background-color:
+            rgb(226 232 240 / 35%);
+
+        border: 1px solid #e2e8f0;
+    }
+
+    .premium-notification[data-unread="true"]
+    .notification-message-body {
+        background-color:
+            rgb(219 234 254 / 40%);
+
+        border-color: #dbeafe;
+    }
+
+    html.dark .notification-message-body {
+        background-color: #121f33;
+        border-color: #334155;
+    }
+
+    html.dark
+    .premium-notification[data-unread="true"]
+    .notification-message-body {
+        background-color: #122641;
+        border-color: #334e73;
+    }
+
+    .notification-inbox time {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================
+       NOTIFICATION ACTION BUTTONS
+       ========================================== */
+
+    .notification-read-all,
+    .notification-view-button {
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+
+        box-shadow:
+            0 3px 10px rgb(37 99 235 / 15%);
+    }
+
+    .notification-read-all:not(:disabled):hover,
+    .notification-view-button:hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    .notification-mark-button {
+        background-color: #ffffff;
+        color: #1d4ed8;
+        border-color: #cbd5e1;
+    }
+
+    .notification-mark-button:not(:disabled):hover {
+        background-color: #eff6ff;
+        border-color: #2563eb;
+    }
+
+    html.dark .notification-mark-button {
+        background-color: #121f33;
+        color: #93c5fd;
+        border-color: #475569;
+    }
+
+    html.dark
+    .notification-mark-button:not(:disabled):hover {
+        background-color: #1e3a5f;
+        border-color: #93c5fd;
+    }
+
+    .notification-read-all,
+    .notification-view-button,
+    .notification-mark-button {
+        min-height: 44px;
+        max-width: 100%;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==========================================
+       EMPTY NOTIFICATION INBOX
+       ========================================== */
+
+    .notification-empty-card {
+        border-radius: 20px;
+
+        background:
+            radial-gradient(
+                ellipse at center top,
+                #eff6ff,
+                #ffffff 65%
+            );
+    }
+
+    html.dark .notification-empty-card {
+        background:
+            radial-gradient(
+                ellipse at center top,
+                #1c3150,
+                #172338 65%
+            );
+    }
+
+    .notification-empty-art {
+        background-color: #dbeafe;
+        color: #2563eb;
+
+        box-shadow:
+            0 0 0 10px rgb(219 234 254 / 45%);
+    }
+
+    html.dark .notification-empty-art {
+        background-color: #1e3a5f;
+        color: #93c5fd;
+
+        box-shadow:
+            0 0 0 10px rgb(30 58 95 / 40%);
+    }
+
+    /* ==========================================
+       KEYBOARD ACCESSIBILITY
+       ========================================== */
+
+    .notification-center :is(
+        a,
+        button,
+        [tabindex]
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus);
+        outline-offset: 3px;
+    }
+
+}
+
+/* ==========================================
+   SUBTLE NOTIFICATION INTERACTIONS
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .premium-notification {
+        transition:
+            border-color 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    .notification-read-all,
+    .notification-mark-button,
+    .notification-view-button {
+        transition:
+            background-color 160ms ease,
+            border-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .notification-view-button svg {
+        transition: transform 160ms ease;
+    }
+
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .notification-center .premium-notification:hover {
+        box-shadow:
+            0 8px 24px rgb(37 99 235 / 9%);
+    }
+
+    html.dark
+    .notification-center
+    .premium-notification:hover {
+        box-shadow:
+            0 8px 24px rgb(0 0 0 / 24%);
+    }
+
+    .notification-view-button:hover svg {
+        transform: translateX(3px);
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE NOTIFICATION CENTER
+   ========================================== */
+
+@media screen and (max-width: 639px) {
+
+    .notification-center .notification-stat-card,
+    .notification-center .premium-notification,
+    .notification-empty-card {
+        border-radius: 14px;
+    }
+
+    .notification-center .notification-stat-card {
+        min-height: 7rem;
+    }
+
+    .notification-center .premium-notification {
+        padding: 1rem;
+    }
+
+    .premium-notification > div {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .premium-notification > div > div {
+        width: 100%;
+    }
+
+    .notification-message-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .notification-message-body {
+        padding: 0.875rem;
+    }
+
+    .notification-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .notification-actions form,
+    .notification-actions button,
+    .notification-actions a {
+        width: 100%;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY PREFERENCES
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .premium-notification,
+    .notification-read-all,
+    .notification-mark-button,
+    .notification-view-button,
+    .notification-view-button svg {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .notification-stat-card,
+    .premium-notification,
+    .notification-message-body,
+    .notification-state-unread,
+    .notification-state-read,
+    .notification-read-all,
+    .notification-mark-button,
+    .notification-view-button {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .premium-notification[data-unread="true"] {
+        border-inline-start: 4px solid Highlight;
+    }
+
+    .notification-unread-dot {
+        background-color: Highlight;
+    }
+
+    .notification-center :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM AUTHENTICATION EXPERIENCE
+   ================================================== */
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media screen {
+
+    /* AUTHENTICATION THEME */
+
+    .auth-page {
+        --auth-background: #f4f7fc;
+        --auth-surface: #ffffff;
+        --auth-border: #dbe4f0;
+        --auth-text: #0f172a;
+        --auth-muted: #475569;
+        --auth-input: #f8faff;
+        --auth-accent: #1d4ed8;
+        --auth-focus: #2563eb;
+        --auth-tint: #dbeafe;
+
+        min-height: 100vh;
+        margin: 0;
+
+        background-color: var(--auth-background);
+        color: var(--auth-text);
+    }
+
+    html.dark .auth-page {
+        --auth-background: #0b1220;
+        --auth-surface: #172338;
+        --auth-border: #3c4b63;
+        --auth-text: #f8fafc;
+        --auth-muted: #cbd5e1;
+        --auth-input: #101d30;
+        --auth-accent: #93c5fd;
+        --auth-focus: #93c5fd;
+        --auth-tint: #1e3a5f;
+
+        color-scheme: dark;
+    }
+
+    /* ==========================================
+       SPLIT SCREEN LAYOUT
+       ========================================== */
+
+    .auth-layout {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    @media (min-width: 1024px) {
+
+        .auth-layout {
+            grid-template-columns:
+                minmax(22rem, 44%)
+                minmax(0, 1fr);
+        }
+
+    }
+
+    /* ==========================================
+       BRANDING PANEL
+       ========================================== */
+
+    .auth-brand-panel {
+        min-width: 0;
+
+        padding: clamp(1.5rem, 4vw, 4rem);
+
+        background:
+            radial-gradient(
+                circle at 80% 35%,
+                rgb(59 130 246 / 22%),
+                transparent 45%
+            ),
+            linear-gradient(
+                155deg,
+                #172554,
+                #142b50 50%,
+                #0f172a
+            );
+
+        color: #ffffff;
+    }
+
+    .auth-brand-decoration {
+        position: absolute;
+        inset: 0;
+
+        pointer-events: none;
+
+        background-image:
+            linear-gradient(
+                rgb(255 255 255 / 3%) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                90deg,
+                rgb(255 255 255 / 3%) 1px,
+                transparent 1px
+            );
+
+        background-size: 36px 36px;
+    }
+
+    .auth-logo {
+        background:
+            linear-gradient(
+                135deg,
+                #3b82f6,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+
+        border: 1px solid
+            rgb(255 255 255 / 20%);
+
+        box-shadow:
+            0 6px 20px rgb(0 0 0 / 15%);
+    }
+
+    .auth-brand-heading {
+        max-width: 32rem;
+
+        font-size:
+            clamp(2rem, 3.5vw, 3.25rem);
+
+        line-height: 1.2;
+        letter-spacing: -0.045em;
+        text-wrap: balance;
+    }
+
+    .auth-illustration {
+        width: 100%;
+    }
+
+    .auth-illustration svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* ==========================================
+       AUTHENTICATION CONTENT
+       ========================================== */
+
+    .auth-main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 0;
+
+        padding:
+            clamp(1rem, 5vw, 4rem);
+
+        background:
+            radial-gradient(
+                ellipse at 100% 0%,
+                rgb(37 99 235 / 5%),
+                transparent 55%
+            ),
+            var(--auth-background);
+    }
+
+    html.dark .auth-main {
+        background:
+            radial-gradient(
+                ellipse at 100% 0%,
+                rgb(37 99 235 / 9%),
+                transparent 55%
+            ),
+            var(--auth-background);
+    }
+
+    .auth-content-wrapper {
+        width: 100%;
+        max-width: 31rem;
+        min-width: 0;
+    }
+
+    .auth-card {
+        width: 100%;
+        min-width: 0;
+
+        padding:
+            clamp(1.5rem, 4vw, 2.5rem);
+
+        background-color:
+            var(--auth-surface);
+
+        color:
+            var(--auth-text);
+
+        border: 1px solid
+            var(--auth-border);
+
+        border-radius: 24px;
+
+        box-shadow:
+            0 4px 12px rgb(15 23 42 / 4%),
+            0 20px 50px rgb(15 23 42 / 6%);
+    }
+
+    html.dark .auth-card {
+        box-shadow:
+            0 10px 40px rgb(0 0 0 / 25%);
+    }
+
+    /* ==========================================
+       HEADINGS AND TEXT
+       ========================================== */
+
+    .auth-heading-icon {
+        background-color:
+            var(--auth-tint);
+
+        color:
+            var(--auth-accent);
+    }
+
+    .auth-eyebrow {
+        color: var(--auth-accent);
+    }
+
+    .auth-card .auth-title {
+        color: var(--auth-text);
+
+        font-size:
+            clamp(1.75rem, 3vw, 2.25rem);
+
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.035em;
+    }
+
+    .auth-muted,
+    .auth-footer {
+        color: var(--auth-muted);
+    }
+
+    .auth-label {
+        color: var(--auth-text);
+    }
+
+    /* ==========================================
+       INPUT FIELDS
+       ========================================== */
+
+    .auth-input-wrapper {
+        min-width: 0;
+    }
+
+    .auth-input {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+        min-height: 52px;
+
+        padding:
+            0.875rem 1rem 0.875rem 3rem;
+
+        background-color:
+            var(--auth-input);
+
+        color:
+            var(--auth-text);
+
+        border: 1px solid #94a3b8;
+        border-radius: 12px;
+
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    html.dark .auth-input {
+        border-color: #64748b;
+    }
+
+    .auth-input::placeholder {
+        color: #64748b;
+        opacity: 1;
+    }
+
+    html.dark .auth-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .auth-input-icon {
+        color: var(--auth-muted);
+    }
+
+    .auth-input:focus {
+        border-color: var(--auth-focus);
+
+        box-shadow:
+            0 0 0 3px rgb(37 99 235 / 12%);
+    }
+
+    .auth-input[aria-invalid="true"] {
+        border-color: #b91c1c;
+    }
+
+    html.dark
+    .auth-input[aria-invalid="true"] {
+        border-color: #fca5a5;
+    }
+
+    /* ==========================================
+       PASSWORD VISIBILITY
+       ========================================== */
+
+    .auth-password-input {
+        padding-right: 3.5rem;
+    }
+
+    .auth-password-toggle {
+        position: absolute;
+
+        top: 50%;
+        right: 0.25rem;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+
+        transform: translateY(-50%);
+
+        color: var(--auth-muted);
+        background-color: transparent;
+
+        border: 0;
+        border-radius: 8px;
+
+        cursor: pointer;
+    }
+
+    .auth-password-toggle:hover {
+        color: var(--auth-accent);
+        background-color: var(--auth-tint);
+    }
+
+    /* ==========================================
+       CHECKBOX AND LINKS
+       ========================================== */
+
+    .auth-checkbox {
+        accent-color: #2563eb;
+        border-color: #94a3b8;
+        cursor: pointer;
+    }
+
+    .auth-link {
+        color: var(--auth-accent);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .auth-link:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    .auth-divider {
+        border-color: var(--auth-border);
+    }
+
+    /* ==========================================
+       PRIMARY BUTTON
+       ========================================== */
+
+    .auth-submit-button {
+        min-height: 50px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+
+        border: 1px solid transparent;
+        border-radius: 12px;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 5px 14px rgb(37 99 235 / 18%);
+    }
+
+    .auth-submit-button:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    .auth-submit-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* ==========================================
+       SECONDARY BUTTON
+       ========================================== */
+
+    .auth-secondary-button {
+        background-color:
+            var(--auth-surface);
+
+        border-color:
+            var(--auth-border);
+
+        color:
+            var(--auth-accent);
+
+        text-align: center;
+    }
+
+    .auth-secondary-button:hover {
+        background-color:
+            var(--auth-tint);
+
+        border-color:
+            var(--auth-accent);
+    }
+
+    /* ==========================================
+       ACCOUNT INFORMATION
+       ========================================== */
+
+    .auth-information {
+        background-color: #eff6ff;
+        border-color: #bfdbfe;
+        color: #1e40af;
+    }
+
+    html.dark .auth-information {
+        background-color: #122641;
+        border-color: #334e73;
+        color: #bfdbfe;
+    }
+
+    /* ==========================================
+       EXISTING AUTH COMPONENT COMPATIBILITY
+       ========================================== */
+
+    html.dark .auth-card :is(
+        .text-gray-600,
+        .text-slate-600,
+        .text-slate-700
+    ) {
+        color: var(--auth-muted);
+    }
+
+    html.dark .auth-card :is(
+        .text-gray-900,
+        .text-slate-900,
+        .text-slate-950
+    ) {
+        color: var(--auth-text);
+    }
+
+    html.dark .auth-card :is(
+        .text-red-600,
+        .text-red-700
+    ) {
+        color: #fca5a5;
+    }
+
+    html.dark .auth-card .text-green-600 {
+        color: #6ee7b7;
+    }
+
+    html.dark .auth-card :is(
+        input[type="email"],
+        input[type="password"],
+        input[type="text"]
+    ) {
+        background-color: var(--auth-input);
+        color: var(--auth-text);
+    }
+
+    .auth-card .page-title {
+        color: var(--auth-text);
+    }
+
+    /* ==========================================
+       KEYBOARD ACCESSIBILITY
+       ========================================== */
+
+    .auth-page :is(
+        a,
+        button,
+        input,
+        select,
+        textarea
+    ):focus-visible {
+        outline: 3px solid var(--auth-focus);
+        outline-offset: 3px;
+    }
+
+    .auth-brand-panel a:focus-visible {
+        outline-color: #ffffff;
+    }
+
+}
+
+/* ==========================================
+   SUBTLE INTERACTIONS
+   ========================================== */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .auth-input,
+    .auth-submit-button,
+    .auth-secondary-button,
+    .auth-password-toggle {
+        transition:
+            background-color 180ms ease,
+            border-color 180ms ease,
+            box-shadow 180ms ease,
+            color 180ms ease;
+    }
+
+    .auth-submit-button svg {
+        transition: transform 180ms ease;
+    }
+
+    .auth-card {
+        animation: auth-card-enter 300ms ease-out;
+    }
+
+    @keyframes auth-card-enter {
+
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    }
+
+}
+
+@media screen
+and (hover: hover)
+and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+    .auth-submit-button:not(:disabled):hover {
+        box-shadow:
+            0 8px 20px rgb(37 99 235 / 25%);
+    }
+
+    .auth-submit-button:not(:disabled):hover svg {
+        transform: translateX(3px);
+    }
+
+}
+
+/* ==========================================
+   TABLET AND MOBILE
+   ========================================== */
+
+@media screen and (max-width: 1023px) {
+
+    .auth-layout {
+        grid-template-rows:
+            auto minmax(0, 1fr);
+    }
+
+    .auth-brand-panel {
+        padding: 1.5rem;
+    }
+
+    .auth-brand-panel > div {
+        gap: 0;
+    }
+
+    .auth-main {
+        padding: 2rem 1rem;
+    }
+
+}
+
+@media screen and (max-width: 639px) {
+
+    .auth-brand-panel {
+        padding: 1.25rem;
+    }
+
+    .auth-logo {
+        width: 42px;
+        height: 42px;
+    }
+
+    .auth-card {
+        padding: 1.5rem;
+        border-radius: 18px;
+    }
+
+    .auth-main {
+        align-items: flex-start;
+        padding: 1.5rem 1rem;
+    }
+
+    .auth-input {
+        font-size: 16px;
+    }
+
+    .auth-card .auth-title {
+        font-size: 1.875rem;
+    }
+
+}
+
+@media screen and (max-width: 360px) {
+
+    .auth-card {
+        padding: 1.125rem;
+    }
+
+    .auth-main {
+        padding-inline: 0.75rem;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY PREFERENCES
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .auth-card,
+    .auth-input,
+    .auth-submit-button,
+    .auth-submit-button svg,
+    .auth-secondary-button,
+    .auth-password-toggle {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .auth-card,
+    .auth-input,
+    .auth-submit-button,
+    .auth-secondary-button,
+    .auth-password-toggle,
+    .auth-heading-icon,
+    .auth-information {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .auth-brand-decoration,
+    .auth-illustration {
+        display: none;
+    }
+
+    .auth-page :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
+}
+
+
+/* ==================================================
+   EQUIP ME MAYBE
+   PREMIUM PROFILE AND ACCOUNT SETTINGS
+   ================================================== */
+
+@media screen {
+
+    .profile-page {
+        --profile-surface: #ffffff;
+        --profile-panel: #f8faff;
+        --profile-input: #ffffff;
+        --profile-border: #dbe4f0;
+        --profile-text: #0f172a;
+        --profile-muted: #475569;
+        --profile-accent: #1d4ed8;
+        --profile-tint: #dbeafe;
+
+        min-width: 0;
+    }
+
+    html.dark .profile-page {
+        --profile-surface: #172338;
+        --profile-panel: #121f33;
+        --profile-input: #101d30;
+        --profile-border: #3c4b63;
+        --profile-text: #f8fafc;
+        --profile-muted: #cbd5e1;
+        --profile-accent: #93c5fd;
+        --profile-tint: #1e3a5f;
+    }
+
+    /* PROFILE BANNER */
+
+    .profile-hero-avatar {
+        background:
+            linear-gradient(
+                135deg,
+                #dbeafe,
+                #93c5fd
+            );
+
+        color: #1e40af;
+
+        border: 3px solid
+            rgb(255 255 255 / 60%);
+
+        box-shadow:
+            0 8px 24px rgb(0 0 0 / 16%);
+    }
+
+    /* SETTINGS NAVIGATION */
+
+    .profile-navigation {
+        min-width: 0;
+        border-radius: 18px;
+    }
+
+    .profile-navigation-link {
+        color: var(--profile-muted);
+        border: 1px solid transparent;
+    }
+
+    .profile-navigation-link:hover,
+    .profile-navigation-link:focus-visible {
+        background-color: var(--profile-tint);
+        color: var(--profile-accent);
+        border-color: var(--profile-border);
+    }
+
+    .profile-danger-link {
+        color: #b91c1c;
+    }
+
+    .profile-danger-link:hover {
+        background-color: #fef2f2;
+        color: #991b1b;
+    }
+
+    html.dark .profile-danger-link {
+        color: #fca5a5;
+    }
+
+    html.dark .profile-danger-link:hover {
+        background-color: #351e2a;
+        color: #fecaca;
+    }
+
+    /* SETTINGS CARDS */
+
+    .profile-settings-card {
+        min-width: 0;
+        border-radius: 18px;
+        scroll-margin-top: 1.5rem;
+    }
+
+    .profile-section-icon {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .profile-security-icon {
+        background-color: #ede9fe;
+        color: #6d28d9;
+    }
+
+    html.dark .profile-section-icon {
+        background-color: #1e3a5f;
+        color: #93c5fd;
+    }
+
+    html.dark .profile-security-icon {
+        background-color: #332653;
+        color: #c4b5fd;
+    }
+
+    /* INPUT FIELD PANELS */
+
+    .profile-field-panel {
+        min-width: 0;
+        background-color: var(--profile-panel);
+        border-color: var(--profile-border);
+    }
+
+    .profile-input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 50px;
+
+        padding: 0.75rem 1rem 0.75rem 2.75rem;
+
+        background-color: var(--profile-input);
+        color: var(--profile-text);
+
+        border: 1px solid #94a3b8;
+        border-radius: 12px;
+
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    html.dark .profile-input {
+        border-color: #64748b;
+        background-color: var(--profile-input);
+        color: var(--profile-text);
+    }
+
+    .profile-input::placeholder {
+        color: #64748b;
+        opacity: 1;
+    }
+
+    html.dark .profile-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .profile-input-icon {
+        color: var(--profile-muted);
+    }
+
+    .profile-input:focus {
+        border-color: var(--ui-focus);
+
+        box-shadow:
+            0 0 0 3px rgb(37 99 235 / 10%);
+    }
+
+    .profile-input[aria-invalid="true"] {
+        border-color: #b91c1c;
+    }
+
+    html.dark .profile-input[aria-invalid="true"] {
+        border-color: #fca5a5;
+    }
+
+    /* PASSWORD VISIBILITY */
+
+    .profile-password-input {
+        padding-right: 3.5rem;
+    }
+
+    .profile-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 0.25rem;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+
+        transform: translateY(-50%);
+
+        background-color: transparent;
+        color: var(--profile-muted);
+
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .profile-password-toggle:hover {
+        background-color: var(--profile-tint);
+        color: var(--profile-accent);
+    }
+
+    /* SECURITY INFORMATION */
+
+    .profile-security-notice {
+        background-color: #f5f3ff;
+        border-color: #ddd6fe;
+        color: #5b21b6;
+    }
+
+    html.dark .profile-security-notice {
+        background-color: #251e3b;
+        border-color: #59477c;
+        color: #ddd6fe;
+    }
+
+    /* EMAIL VERIFICATION */
+
+    .profile-verification-notice {
+        background-color: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+    }
+
+    html.dark .profile-verification-notice {
+        background-color: #423319;
+        border-color: #a16207;
+        color: #fde68a;
+    }
+
+    /* FORM ACTIONS */
+
+    .profile-form-footer {
+        border-color: var(--profile-border, var(--ui-border));
+    }
+
+    .profile-save-button {
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color: #ffffff;
+
+        box-shadow:
+            0 4px 12px rgb(37 99 235 / 15%);
+    }
+
+    .profile-save-button:not(:disabled):hover {
+        background:
+            linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+    }
+
+    .profile-success-message {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    html.dark .profile-success-message {
+        background-color: #123e35;
+        color: #a7f3d0;
+    }
+
+    /* DANGER ZONE */
+
+    .profile-page .profile-danger-card {
+        border-color: #fecaca;
+        border-inline-start: 4px solid #dc2626;
+    }
+
+    html.dark .profile-page .profile-danger-card {
+        border-color: #85404c;
+        border-inline-start-color: #f87171;
+    }
+
+    .profile-danger-icon {
+        background-color: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .profile-danger-text {
+        color: #b91c1c;
+    }
+
+    html.dark .profile-danger-icon {
+        background-color: #482334;
+        color: #fca5a5;
+    }
+
+    html.dark .profile-danger-text {
+        color: #fca5a5;
+    }
+
+    .profile-danger-notice {
+        background-color: #fff1f2;
+        border-color: #fecdd3;
+        color: #9f1239;
+    }
+
+    html.dark .profile-danger-notice {
+        background-color: #351e2a;
+        border-color: #85404c;
+        color: #fecaca;
+    }
+
+    .profile-delete-button {
+        background-color: #ffffff;
+        border-color: #fca5a5;
+        color: #b91c1c;
+    }
+
+    .profile-delete-button:hover {
+        background-color: #fef2f2;
+        border-color: #b91c1c;
+    }
+
+    html.dark .profile-delete-button {
+        background-color: #351e2a;
+        border-color: #b45353;
+        color: #fca5a5;
+    }
+
+    html.dark .profile-delete-button:hover {
+        background-color: #482334;
+        border-color: #fca5a5;
+    }
+
+    .profile-confirm-delete {
+        background-color: #b91c1c;
+        color: #ffffff;
+    }
+
+    .profile-confirm-delete:not(:disabled):hover {
+        background-color: #991b1b;
+    }
+
+    .profile-delete-dialog {
+        min-width: 0;
+    }
+
+    .profile-save-button:disabled,
+    .profile-confirm-delete:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* KEYBOARD ACCESSIBILITY */
+
+    .profile-page :is(
+        a,
+        button,
+        input,
+        textarea,
+        select
+    ):focus-visible,
+    .profile-delete-dialog :is(
+        a,
+        button,
+        input
+    ):focus-visible {
+        outline: 3px solid var(--ui-focus, #2563eb);
+        outline-offset: 3px;
+    }
+
+}
+
+/* DESKTOP SETTINGS NAVIGATION */
+
+@media screen and (min-width: 1280px) {
+
+    .profile-navigation {
+        position: sticky;
+        top: 1.5rem;
+    }
+
+}
+
+/* SUBTLE INTERACTIONS */
+
+@media screen
+and (prefers-reduced-motion: no-preference) {
+
+    .profile-navigation-link,
+    .profile-save-button,
+    .profile-delete-button,
+    .profile-confirm-delete,
+    .profile-input,
+    .profile-password-toggle {
+        transition:
+            background-color 160ms ease,
+            border-color 160ms ease,
+            color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+}
+
+/* RESPONSIVE PROFILE PAGE */
+
+@media screen and (max-width: 639px) {
+
+    .profile-settings-card,
+    .profile-navigation {
+        border-radius: 14px;
+    }
+
+    .profile-hero-avatar {
+        width: 4.5rem;
+        height: 4.5rem;
+        font-size: 1.875rem;
+    }
+
+    .profile-field-panel {
+        padding: 1rem;
+    }
+
+    .profile-input {
+        font-size: 16px;
+    }
+
+    .profile-save-button,
+    .profile-delete-button {
+        width: 100%;
+    }
+
+    .profile-delete-dialog .profile-form-footer {
+        flex-direction: column;
+    }
+
+    .profile-delete-dialog .profile-form-footer button {
+        width: 100%;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .profile-page *,
+    .profile-page *::before,
+    .profile-page *::after,
+    .profile-delete-dialog * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+/* HIGH CONTRAST SUPPORT */
+
+@media (forced-colors: active) {
+
+    .profile-settings-card,
+    .profile-navigation,
+    .profile-field-panel,
+    .profile-input,
+    .profile-save-button,
+    .profile-delete-button,
+    .profile-confirm-delete,
+    .profile-security-notice,
+    .profile-danger-notice,
+    .profile-success-message {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .profile-page :focus-visible,
+    .profile-delete-dialog :focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+    }
+
 }
