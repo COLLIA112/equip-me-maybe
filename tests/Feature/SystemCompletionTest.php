@@ -131,7 +131,7 @@ class SystemCompletionTest extends TestCase
         $end = $start->copy()->addHours(2);
         $window = ['starts_at' => $start->toDateTimeString(), 'ends_at' => $end->toDateTimeString()];
         $studentPending = Reservation::factory()->for($item)->for($student, 'user')->create($window);
-        $facultyPending = Reservation::factory()->for($item)->for($faculty, 'user')->create($window);
+        $facultyPending = Reservation::factory()->for($item)->for(User::factory()->faculty(), 'user')->create($window);
         $backToBack = Reservation::factory()->for($item)->for($student, 'user')->create([
             'starts_at' => $end,
             'ends_at' => $end->copy()->addHour(),
@@ -139,11 +139,11 @@ class SystemCompletionTest extends TestCase
 
         $this->actingAs($student)->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
             ->assertSessionHasErrors('is_class_session');
-        $this->actingAs($faculty)->post(route('reservations.store', $item), $window)
+        $this->actingAs(User::factory()->faculty()->create())->post(route('reservations.store', $item), $window)
             ->assertSessionHasNoErrors();
         $this->assertSame(ReservationStatus::Pending, $studentPending->fresh()->status);
 
-        $this->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+        $this->actingAs($faculty)->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(ReservationStatus::Rejected, $studentPending->fresh()->status);

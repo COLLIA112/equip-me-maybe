@@ -117,7 +117,7 @@ class ReservationQualityOfLifeTest extends TestCase
         $approved = Reservation::factory()->for($item)->for($borrower, 'user')->approved()->create();
         $this->actingAs($manager)->get(route('reservations.queue'))->assertOk()->assertSee('Laser safety certificate')
             ->assertDontSee('Optional brochure')->assertSee('disabled', false)->assertSee('aria-describedby="compliance-'.$pending->id.'"', false)
-            ->assertSee('aria-describedby="compliance-'.$approved->id.'"', false);
+            ->assertSee('aria-describedby="compliance-'.$approved->id.' handover-window-'.$approved->id.'"', false);
     }
 
     #[DataProvider('roles')]

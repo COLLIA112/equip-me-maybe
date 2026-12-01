@@ -12,10 +12,23 @@
             <p data-counter-scan-status role="status" aria-live="polite" class="text-sm text-slate-700">Enter a code, use a keyboard scanner, or scan with a supported camera browser.</p>
             <video data-counter-video hidden muted playsinline class="mt-3 max-h-72 w-full rounded-md"></video>
         </form>
+        <dialog data-counter-picker aria-modal="true" aria-labelledby="counter-picker-title" aria-describedby="counter-picker-help"
+                class="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg p-5">
+            <h2 id="counter-picker-title" tabindex="-1" autofocus class="text-lg font-bold">Choose equipment</h2>
+            <p id="counter-picker-help" class="my-3 text-sm">More than one equipment label was found. Choose the code printed on the item whose booking you want to open.</p>
+            <form method="dialog" class="space-y-3">
+                <div data-counter-options class="grid gap-2"></div>
+                <template data-counter-option><x-secondary-button type="submit" class="min-w-0 break-all font-mono" /></template>
+                <x-secondary-button type="submit" value="">Cancel</x-secondary-button>
+            </form>
+        </dialog>
     </x-card>
-    @if (filled($code) && $reservations->isEmpty())<x-card class="mt-5"><x-empty-state>No approved or checked-out reservation was found in your lab. Check the code or booking status.</x-empty-state></x-card>@endif
+    @if ($reservations && $reservations->total())
+        <p class="mt-5" role="status">{{ $reservations->total() }} {{ Str::plural('booking', $reservations->total()) }} found.</p>
+    @endif
+    @if ($reservations && ! $reservations->total())<x-card class="mt-5"><x-empty-state>No approved or checked-out reservation was found in your lab. Check the code or booking status.</x-empty-state></x-card>@endif
     <div class="mt-5 grid gap-5 lg:grid-cols-2">
-        @foreach ($reservations as $r)
+        @foreach ($reservations ?? [] as $r)
             @php $missing = $missingDocuments[$r->id] ?? []; @endphp
             <x-card>
                 <h2 class="text-lg font-bold"><a class="text-blue-700 underline" href="{{ route('reservations.show', $r) }}">Reservation #{{ $r->id }}</a></h2>
@@ -26,7 +39,8 @@
                 @if ($r->status === \App\Enums\ReservationStatus::Approved)
                     <p id="counter-compliance-{{ $r->id }}" class="my-3 text-sm">{{ $missing === [] ? 'All required documents acknowledged.' : 'Must acknowledge: '.implode(', ', $missing).'.' }}</p>
                     <form method="POST" action="{{ route('reservations.handover', $r) }}">@csrf @method('PATCH')
-                        <button @disabled($missing !== []) aria-describedby="counter-compliance-{{ $r->id }}" class="rounded bg-blue-700 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50">Hand over</button>
+                        <button type="submit" @disabled($missing !== [] || ! $r->isWithinWindow()) aria-describedby="counter-compliance-{{ $r->id }} handover-window-{{ $r->id }}" class="rounded bg-blue-700 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50">Hand over</button>
+                        @include('reservations._handover-window', ['compliant' => $missing === []])
                     </form>
                 @else
                     <form method="POST" action="{{ route('reservations.return', $r) }}" data-confirm="Record this item as returned?" class="mt-3 space-y-2">@csrf @method('PATCH')
@@ -37,4 +51,7 @@
             </x-card>
         @endforeach
     </div>
+    @if ($reservations && $reservations->hasPages())
+        <div class="mt-5">{{ $reservations->links() }}</div>
+    @endif
 </x-app-layout>

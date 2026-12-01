@@ -199,17 +199,17 @@ class ReservationController extends Controller
     public function counter(CounterLookupRequest $request)
     {
         $code = $request->validated('code');
-        $reservations = collect();
+        $reservations = null;
         if (filled($code)) {
             $reservations = Reservation::query()->with(['equipment', 'user'])
                 ->whereHas('equipment', fn ($query) => $query->where('lab_id', $request->user()->lab_id))
                 ->whereIn('status', [ReservationStatus::Approved, ReservationStatus::CheckedOut])
                 ->when(ctype_digit(ltrim($code, '#')),
                     fn ($query) => $query->whereKey((int) ltrim($code, '#')),
-                    fn ($query) => $query->whereHas('equipment', fn ($item) => $item->where('qr_code', strtoupper($code))))
-                ->orderBy('starts_at')->limit(20)->get();
+                    fn ($query) => $query->where('equipment_id', Equipment::findByPrintedCode($code)?->id))
+                ->orderBy('starts_at')->orderBy('id')->paginate(20)->appends(['code' => $code]);
         }
-        $missingDocuments = $this->service->missingDocumentMap($reservations);
+        $missingDocuments = $reservations ? $this->service->missingDocumentMap($reservations->getCollection()) : [];
 
         return view('reservations.counter', compact('reservations', 'code', 'missingDocuments'));
     }

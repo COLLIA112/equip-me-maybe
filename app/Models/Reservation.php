@@ -101,12 +101,16 @@ class Reservation extends Model
         return $q->where('starts_at', '<', $end)->where('ends_at', '>', $start);
     }
 
+    public function isWithinWindow(?Carbon $at = null): bool
+    {
+        $at ??= now();
+
+        return $at->gte($this->starts_at) && $at->lt($this->ends_at);
+    }
+
     /** Is this checkout authorized right now? (checked_out AND now between start and end) */
     public function isAuthorizedNow(): bool
     {
-        $now = now();
-
-        return $this->status === ReservationStatus::CheckedOut
-            && $now->gte($this->starts_at) && $now->lt($this->ends_at);
+        return $this->status === ReservationStatus::CheckedOut && $this->isWithinWindow();
     }
 }

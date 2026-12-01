@@ -195,8 +195,7 @@ class ReservationService
             $this->assertNotUnderRepair($equipment);
             $this->assertCompliant($reservation); // checked again so a direct request cannot skip it
 
-            $now = now();
-            if ($now->lt($reservation->starts_at) || $now->gte($reservation->ends_at)) {
+            if (! $reservation->isWithinWindow()) {
                 throw ValidationException::withMessages(['starts_at' => 'Handover is only possible during the reservation.']);
             }
             if ($equipment->reservations()->checkedOut()->exists()) {

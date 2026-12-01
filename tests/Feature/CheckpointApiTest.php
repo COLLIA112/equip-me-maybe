@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Equipment;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -94,5 +95,50 @@ class CheckpointApiTest extends TestCase
 
         $this->postJson('/api/login', ['email' => $student->email, 'password' => 'password'])
             ->assertUnprocessable();
+    }
+
+    public function test_malformed_login_is_distinct_from_missing_credentials(): void
+    {
+        $this->call('POST', '/api/login', [], [], [], ['CONTENT_TYPE' => 'application/json'], '{"email":')
+            ->assertBadRequest()->assertExactJson(['message' => 'Malformed JSON body.']);
+        $this->postJson('/api/login', [])->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
+    }
+
+    public function test_case_insensitive_auditor_login_reports_the_enforced_deadline(): void
+    {
+        $this->freezeSecond();
+        config(['sanctum.expiration' => 15]);
+        User::factory()->securityAuditor()->create(['email' => 'Gate@Equip.Test']);
+        $response = $this->postJson('/api/login', ['email' => 'gate@EQUIP.TEST', 'password' => 'password'])
+            ->assertOk()->assertJsonPath('expires_at', now()->addMinutes(15)->toIso8601String());
+        $headers = ['Authorization' => 'Bearer '.$response->json('token')];
+        $this->travel(14)->minutes();
+        $this->getJson('/api/equipment', $headers)->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->travel(1)->minutes();
+        $this->getJson('/api/equipment', $headers)->assertUnauthorized();
+    }
+
+    public function test_legacy_mixed_case_labels_and_invalid_inventory_filters(): void
+    {
+        $item = Equipment::factory()->create(['qr_code' => 'EQ-Legacy9']);
+        Sanctum::actingAs(User::factory()->securityAuditor()->create(), ['checkpoint:verify']);
+        $this->getJson('/api/equipment/eq-legacy9/authorization')->assertOk()->assertJsonPath('data.equipment.id', $item->id);
+        foreach (['lab_id' => 0, 'status' => 'reservd', 'page' => 'banana'] as $field => $value) {
+            $this->getJson('/api/equipment?'.http_build_query([$field => $value]))
+                ->assertUnprocessable()->assertJsonValidationErrors($field);
+        }
+        $this->getJson('/api/equipment?lab_id=999999')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_active_checkout_pages_have_stable_order_including_tied_due_times(): void
+    {
+        $ids = Reservation::factory()->checkedOut()->count(21)->create(['ends_at' => now()->addHour()])->modelKeys();
+        Sanctum::actingAs(User::factory()->securityAuditor()->create(), ['checkpoint:verify']);
+        $first = $this->getJson('/api/reservations/active')->assertOk()->assertJsonPath('meta.total', 21)
+            ->assertJsonCount(20, 'data')->json();
+        $second = $this->getJson($first['links']['next'])->assertOk()->assertJsonPath('links.next', null)->json('data');
+        $this->assertSame($ids, array_column([...$first['data'], ...$second], 'id'));
+        $this->getJson('/api/reservations/active?page=0')->assertUnprocessable()->assertJsonValidationErrors('page');
     }
 }

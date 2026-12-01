@@ -163,4 +163,38 @@ class ReservationConvenienceTest extends TestCase
         $this->patch(route('reservations.return', $reservation), ['return_condition' => 'good'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('equipment', ['id' => $item->id, 'status' => 'under_repair']);
     }
+
+    public function test_counter_paginates_a_legacy_label_and_keeps_the_scan_in_its_links(): void
+    {
+        [$manager, $item] = $this->fixture('lab_manager');
+        $item->update(['qr_code' => 'EQ-MiXeD']);
+        $all = Reservation::factory()->for($item)->approved()->count(21)->create(['starts_at' => now()->addDay()])->modelKeys();
+        $this->actingAs($manager)->post(route('reservations.counter.lookup'), ['code' => ' eq-mixed '])
+            ->assertRedirect(route('reservations.counter', ['code' => 'EQ-MIXED']));
+        $page = $this->get(route('reservations.counter', ['code' => 'eq-mixed']))->assertOk()->assertSee('21 bookings found')
+            ->viewData('reservations');
+        $this->assertSame(array_slice($all, 0, 20), $page->getCollection()->modelKeys());
+        $next = $this->get($page->nextPageUrl())->assertOk()->viewData('reservations');
+        $this->assertSame([$all[20]], $next->getCollection()->modelKeys());
+    }
+
+    public function test_counter_handover_controls_match_both_window_boundaries(): void
+    {
+        [$manager, $item] = $this->fixture('lab_manager');
+        $starts = now()->addHour()->startOfMinute();
+        $ends = $starts->copy()->addHour();
+        $reservation = Reservation::factory()->for($item)->approved()->create(['starts_at' => $starts, 'ends_at' => $ends]);
+        $url = route('reservations.counter', ['code' => '#'.$reservation->id]);
+        $this->actingAs($manager);
+        foreach ([[$starts->copy()->subSecond(), true], [$starts, false], [$ends, true]] as [$time, $disabled]) {
+            $this->travelTo($time);
+            $html = $this->get($url)->assertOk()->getContent();
+            $document = new \DOMDocument();
+            $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+            $button = (new \DOMXPath($document))->query('//button[normalize-space(.)="Hand over"]')->item(0);
+            $this->assertNotNull($button);
+            $this->assertSame($disabled, $button->hasAttribute('disabled'));
+        }
+        $this->patch(route('reservations.handover', $reservation))->assertSessionHasErrors('starts_at');
+    }
 }

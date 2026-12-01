@@ -66,6 +66,13 @@ if ($missingExtensions) {
     exit(1);
 }
 
+foreach (['bootstrap/cache', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views'] as $directory) {
+    if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+        fwrite(STDERR, "Cannot create {$directory}. Check folder permissions and run setup again.\n");
+        exit(1);
+    }
+}
+
 if (! is_file(__DIR__.'/vendor/autoload.php')) {
     echo "Bundled PHP dependencies were not found; Composer must be installed for this fallback.\n";
     $composer = PHP_OS_FAMILY === 'Windows' ? ['cmd', '/c', 'composer', 'install', '--no-interaction'] : ['composer', 'install', '--no-interaction'];

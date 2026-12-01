@@ -1,5 +1,7 @@
 import {chromium} from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import {checkCounterScanner} from './counter-scanner.mjs';
+import {checkCounterFallback} from './counter-fallback.mjs';
 import fs from 'node:fs';
 const base=process.env.QA_BASE_URL, dir=process.env.QA_ARTIFACT_DIR;
 const fixtures=JSON.parse(fs.readFileSync(dir+'/fixtures.json'));
@@ -19,8 +21,24 @@ async function downloadable(p,link,extension){const [d]=await Promise.all([p.wai
 async function theme(p,value){await p.locator('summary').filter({hasText:'Display settings'}).click();await p.locator('#display-theme').selectOption(value);await submit(p,p.getByRole('button',{name:'Save preferences'}));assert((await p.locator('html').getAttribute('data-theme'))===value,'theme not persisted');}
 try{
  const s=await account('student'),f=await account('faculty'),m=await account('manager'),h=await account('head');
- await check('slash shortcut focuses header search without typing slash',async()=>{await s.goto(base+'/equipment?clear=1');await s.keyboard.press('/');assert(await s.locator('#global-search').evaluate(el=>document.activeElement===el),'search not focused');await s.locator('#global-search').fill(fixtures.markall.code);await submit(s,s.getByRole('button',{name:'Search',exact:true}));assert(await s.getByRole('link',{name:'QA Extras Markall',exact:true}).count()===1,'QR search did not find item');});
- await check('breadcrumbs preserve filters and weekly calendar navigation',async()=>{await s.getByRole('link',{name:'QA Extras Markall',exact:true}).click();assert((await s.getByRole('link',{name:'Back to list'}).getAttribute('href')).includes('q='+fixtures.markall.code),'filters lost');assert(await s.getByRole('region',{name:'Weekly equipment bookings'}).count()===1,'week grid absent');await s.getByRole('link',{name:/Next week starting/}).click();assert(new URL(s.url()).searchParams.has('week'),'week navigation failed');});
+ await check('Alt + / focuses equipment search and finds a QR code', async () => {
+  await s.goto(base + '/equipment?clear=1');
+  await s.keyboard.press('Alt+/');
+  const search = s.locator('[data-global-search]');
+  assert(await search.evaluate(el => document.activeElement === el), 'search not focused');
+  await search.fill(fixtures.markall.code);
+  await Promise.all([s.waitForNavigation(), search.press('Enter')]);
+  assert(await s.locator('main a[href$="/equipment/' + fixtures.markall.equipment + '"]').count() > 0, 'QR search did not find item');
+ });
+ await check('breadcrumbs preserve filters and weekly calendar navigation', async () => {
+  await s.goto(base + '/equipment?q=' + encodeURIComponent(fixtures.markall.code));
+  await s.locator('main a[href$="/equipment/' + fixtures.markall.equipment + '"]').first().click();
+  const back = s.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Back to list' });
+  assert(new URL(await back.getAttribute('href'), base).searchParams.get('q') === fixtures.markall.code, 'filters lost');
+  assert(await s.getByRole('region', { name: 'Weekly equipment bookings' }).isVisible(), 'week grid absent');
+  await s.getByRole('link', { name: /Next week starting/ }).click();
+  assert(new URL(s.url()).searchParams.has('week'), 'week navigation failed');
+ });
  await check('mark-all stays disabled until both required PDFs downloaded',async()=>{await s.goto(base+`/equipment/${fixtures.markall.equipment}`);const button=s.getByRole('button',{name:'Mark all as read',exact:true});assert(await button.isDisabled(),'mark-all enabled before download');for(const id of fixtures.markall.documents){await Promise.all([s.waitForEvent('download'),s.locator(`a[href$="/documents/${id}/download"]`).click()]);}await s.reload();assert(await button.isEnabled(),'downloads did not enable mark-all');await submit(s,button);assert((await s.locator('progress').getAttribute('value'))==='2','progress not complete');});
  await check('checklist progress reflects acknowledged documents',async()=>{await s.goto(base+'/documents/checklist?clear=1');const progress=s.locator('progress');assert(await progress.count()===1,'checklist progress missing');assert(Number(await progress.getAttribute('value'))>=2,'acknowledged count not updated');});
  await check('wishlist saves unavailable item for faculty',async()=>{await f.goto(base+`/equipment/${fixtures.active.equipment}`);await submit(f,f.getByRole('button',{name:'Save to wishlist'}));await f.goto(base+'/wishlist');assert((await f.locator('main').innerText()).includes('QA Browser Active'),'saved item missing');});
@@ -28,7 +46,16 @@ try{
  await check('approved reservation downloads a valid calendar file',async()=>{await s.goto(base+`/reservations/${fixtures.bulkready.reservation}`);const text=await downloadable(s,s.getByRole('link',{name:'Add to calendar (.ics)'}),'.ics');assert(text.includes('BEGIN:VCALENDAR')&&text.includes('DTSTART:')&&text.includes('STATUS:CONFIRMED'),'invalid calendar');});
  await check('Reserve again pre-fills future date and original duration',async()=>{await s.goto(base+`/reservations/${fixtures.past.reservation}`);await s.getByRole('link',{name:'Reserve again'}).click();const start=await s.locator('#starts_at').inputValue(),end=await s.locator('#ends_at').inputValue();assert(start&&end,'prefill missing');assert(Date.parse(end+'Z')-Date.parse(start+'Z')===7200000,'original two-hour duration not preserved');});
  await check('counter lookup finds equipment by QR text',async()=>{await m.goto(base+'/counter');await m.locator('#counter-code').fill(fixtures.active.code);await submit(m,m.getByRole('button',{name:'Find booking'}));assert((await m.locator('main').innerText()).includes('Reservation #'+fixtures.active.reservation),'counter did not find checkout');});
- await check('camera scan has an accessible unsupported-device fallback',async()=>{await m.getByRole('button',{name:'Scan QR with camera'}).click();await m.waitForFunction(()=>/unavailable|Could not start|Point the camera/.test(document.querySelector('[data-counter-scan-status]').textContent));assert(await m.locator('#counter-code').isVisible(),'text fallback missing');});
+ await check('camera permission denial explains how to keep working', async () => {
+  await m.evaluate(() => {
+   navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+  });
+  await m.getByRole('button', { name: 'Scan QR with camera' }).click();
+  await m.waitForFunction(() => document.querySelector('[data-counter-scan-status]').textContent.includes('permission was denied'));
+  assert(await m.locator('#counter-code').isEditable(), 'text fallback missing');
+ });
+ await checkCounterScanner(m, base, fixtures, check);
+ await checkCounterFallback(m, base, fixtures, check);
  await check('damaged return creates an open linked maintenance record',async()=>{await m.locator('[name=return_condition]').selectOption('damaged');await m.locator('[name=return_notes]').fill('QA return damage: cracked lens mount');await confirm(m,m.getByRole('button',{name:'Receive return'}));await m.goto(base+'/maintenance?status=open');assert((await m.locator('main').innerText()).includes('QA return damage: cracked lens mount'),'damage log missing');await f.goto(base+`/equipment/${fixtures.active.equipment}`);assert((await f.locator('main').innerText()).includes('Under repair'),'damaged equipment not under repair');});
  await check('resolving repair sends wishlist availability notification',async()=>{const row=m.locator('tr').filter({hasText:'QA return damage: cracked lens mount'});await confirm(m,row.getByRole('button',{name:'Resolve',exact:true}));await f.goto(base+'/notifications');assert((await f.locator('main').innerText()).includes('Wishlist item available'),'availability notification missing');});
  await check('notification bell and mark-all-read work through the actual form',async()=>{assert(await f.getByRole('link',{name:/Notifications, [1-9]/}).count()===1,'bell unread count missing');await submit(f,f.getByRole('button',{name:'Mark all as read',exact:true}));assert(await f.getByRole('link',{name:'Notifications, 0 unread'}).count()===1,'mark-all did not clear unread');});
@@ -38,7 +65,14 @@ try{
  await check('lab closure form blocks intersecting borrower request',async()=>{await m.goto(base+'/lab-closures');const start=new Date(Date.now()+40*86400000);start.setUTCHours(10,0,0,0);const end=new Date(start.getTime()+7200000);const value=d=>d.toISOString().slice(0,16);const form=m.locator('form[action$="/lab-closures"]').first();await form.locator('[name=lab_id]').selectOption(String(fixtures.lab_id));await form.locator('[name=starts_at]').fill(value(start));await form.locator('[name=ends_at]').fill(value(end));await form.locator('[name=reason]').fill('QA campus exam closure');await submit(m,form.getByRole('button',{name:'Schedule closure'}));assert((await m.locator('main').innerText()).includes('QA campus exam closure'),'closure not created');await s.goto(base+`/equipment/${fixtures.markall.equipment}/reserve`);await s.locator('#starts_at').fill(value(start));await s.locator('#ends_at').fill(value(end));await submit(s,s.getByRole('button',{name:'Request reservation'}));assert((await s.locator('body').innerText()).includes('QA campus exam closure'),'closure did not block reservation');});
  await check('department period, charts, exports and print report work',async()=>{await h.goto(base+'/department?clear=1');await Promise.all([h.waitForNavigation(),h.locator('#report-period').selectOption('week')]);assert((await h.locator('main').innerText()).includes('Breakdown trend'),'chart missing');assert((await h.locator('main').innerText()).includes('Utilization'),'utilization missing');const text=await downloadable(h,h.getByRole('link',{name:'Usage CSV',exact:true}),'.csv');assert(text.includes('Utilization percent'),'report export missing utilization');await h.getByRole('link',{name:'Print usage',exact:true}).click();assert(await h.getByRole('button',{name:'Print report',exact:true}).count()===1,'print report missing');await h.emulateMedia({media:'print'});assert(!await h.locator('aside').isVisible(),'report sidebar prints');await h.emulateMedia({media:'screen'});});
  await check('activity history shows actors and recorded actions',async()=>{await m.goto(base+'/activities');const body=await m.locator('main').innerText();assert(body.includes('Equipment cloned')&&body.includes('QA Browser Clone'),'clone activity missing');assert(body.includes('Equipment imported'),'import activity missing');});
- await check('remote device dates still use the displayed application timezone',async()=>{const remote=await account('student','Asia/Manila');await remote.goto(base+`/equipment/${fixtures.markall.equipment}/reserve`);const min=await remote.locator('#starts_at').getAttribute('min');const serverMin=new Date(Date.now()+60000).toISOString().slice(0,16);assert(min===serverMin,`UTC form minimum ${min} differs from ${serverMin} on Manila device`);});
+ await check('remote device dates still use the displayed application timezone', async () => {
+  const remote = await account('student', 'Asia/Manila');
+  await remote.clock.setFixedTime(new Date('2026-06-01T23:59:45Z'));
+  await remote.goto(base + '/equipment/' + fixtures.markall.equipment + '/reserve');
+  const start = remote.locator('#starts_at');
+  await start.focus();
+  assert(await start.getAttribute('min') === '2026-06-02T00:00', 'form minimum did not use the next UTC minute');
+ });
  await check('dark mode persists after reload',async()=>{await s.goto(base+'/profile');await theme(s,'dark');await s.reload();assert(await s.locator('html').evaluate(el=>el.classList.contains('dark')),'dark class missing');const bg=await s.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);const channels=bg.match(/[0-9]+/g)?.slice(0,3).map(Number);assert(channels?.length===3&&channels.every(channel=>channel<80),'dark background missing: '+bg);});
  for(const [p,name,paths] of [[s,'student',['/equipment',`/equipment/${fixtures.markall.equipment}`,'/notifications','/wishlist']],[m,'manager',['/queue','/counter','/equipment-tools','/lab-closures']],[h,'head',['/department']]]){
   if(p!==s)await theme(p,'dark');

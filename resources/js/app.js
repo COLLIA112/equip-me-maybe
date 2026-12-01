@@ -4,6 +4,7 @@ import './qol';
 import './reservation-dates';
 import './shell';
 import './counter-scanner';
+import './handover-window';
 
 import Alpine from 'alpinejs';
 

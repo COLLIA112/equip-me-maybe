@@ -133,7 +133,7 @@
 
             </div>
 
-            <dl class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+            <div class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
 
                 @foreach ($queueStats as $stat)
 
@@ -144,17 +144,19 @@
 
                             <div class="min-w-0">
 
-                                <dt class="stat-label">
+                                <dl>
+                                    <dt class="stat-label">
 
-                                    {{ $stat['label'] }}
+                                        {{ $stat['label'] }}
 
-                                </dt>
+                                    </dt>
 
-                                <dd class="stat-number">
+                                    <dd class="stat-number">
 
-                                    {{ $stat['value'] }}
+                                        {{ $stat['value'] }}
 
-                                </dd>
+                                    </dd>
+                                </dl>
 
                             </div>
 
@@ -188,7 +190,7 @@
 
                 @endforeach
 
-            </dl>
+            </div>
 
         </section>
 
@@ -1186,8 +1188,8 @@
                                                 @method('PATCH')
 
                                                 <button type="submit"
-                                                        @disabled(! $ok)
-                                                        aria-describedby="compliance-{{ $r->id }}"
+                                                        @disabled(! $ok || ! $r->isWithinWindow())
+                                                        aria-describedby="compliance-{{ $r->id }} handover-window-{{ $r->id }}"
                                                         class="queue-handover-button inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">
 
                                                     <svg class="h-5 w-5 shrink-0"
@@ -1206,6 +1208,7 @@
                                                     Hand over
 
                                                 </button>
+                                                @include('reservations._handover-window', ['compliant' => $ok])
 
                                             </form>
 

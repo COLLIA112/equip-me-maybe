@@ -115,6 +115,7 @@ EMM_CONCURRENCY_USERNAME=root EMM_CONCURRENCY_PASSWORD='' php artisan test
 Run the full suite and production build after each logical task. A passing build alone does not prove authorization, browser interactions, concurrent locking or external email delivery. Record actual command output, including skips and failures.
 
 - [Quality-of-life phase coverage, role matrix, requirement mapping and limitations](docs/QUALITY_OF_LIFE.md)
+- [Issue 8 fixes, test results and remaining device checks](docs/ISSUE_8_FIXES.md)
 - [Checkpoint API and exact Postman requests](docs/API.md)
 - [Postman collection](docs/Equip-Me-Maybe.postman_collection.json)
 - [Manual checks and demo script](docs/DEMO.md)

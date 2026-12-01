@@ -20,7 +20,7 @@
 <div class="border-b border-slate-200 bg-white print:hidden">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         @if ($routeName !== 'equipment.index' || request()->filled('model'))
-            <form method="GET" action="{{ route('equipment.index') }}" role="search" aria-label="All equipment" class="flex min-w-0 flex-1 gap-2 sm:max-w-md">
+            <form method="GET" action="{{ route('equipment.index') }}" role="search" aria-label="All equipment" class="flex w-full min-w-0 gap-2 sm:w-auto sm:flex-1 sm:max-w-md">
                 <label for="global-search" class="sr-only">Search equipment by name, serial or code</label>
                 <input id="global-search" data-global-search type="search" name="q" placeholder="Search equipment · Alt + /" maxlength="150" class="min-h-11 min-w-0 w-full rounded-md border-slate-300 text-base sm:text-sm" aria-keyshortcuts="Alt+/">
                 <button type="submit" class="min-h-11 rounded-md bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800">Search</button>

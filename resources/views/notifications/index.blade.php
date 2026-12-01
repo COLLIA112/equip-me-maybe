@@ -265,7 +265,7 @@
 
             </div>
 
-            <dl class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-3">
 
                 @foreach ($notificationStats as $stat)
 
@@ -276,17 +276,19 @@
 
                             <div class="min-w-0">
 
-                                <dt class="stat-label">
+                                <dl>
+                                    <dt class="stat-label">
 
-                                    {{ $stat['label'] }}
+                                        {{ $stat['label'] }}
 
-                                </dt>
+                                    </dt>
 
-                                <dd class="stat-number">
+                                    <dd class="stat-number">
 
-                                    {{ $stat['value'] }}
+                                        {{ $stat['value'] }}
 
-                                </dd>
+                                    </dd>
+                                </dl>
 
                             </div>
 
@@ -320,7 +322,7 @@
 
                 @endforeach
 
-            </dl>
+            </div>
 
         </section>
 

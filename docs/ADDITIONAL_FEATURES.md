@@ -19,7 +19,7 @@ These additions were implemented **after** the original Phases 0–9. Existing p
 | Feature | Behavior | Evidence |
 |---|---|---|
 | Bulk approve/reject | Select at most 50 pending requests in the own-lab queue. Every record is authorized before the batch starts. Compliance, repair, overlap and closures are checked per row; successful/skipped rows and reasons are reported. | `ReservationConvenienceTest`; browser mixed-compliance approval |
-| Scan-to-handover/return | Counter accepts equipment QR text or reservation number. It shows only approved/checked-out own-lab bookings, with compliant handover and condition-based return actions. Keyboard scanners work in the text box; supported browsers can use a camera. | Five-role counter tests; browser text lookup and camera fallback |
+| Scan-to-handover/return | The counter finds approved or checked-out bookings in the manager’s lab by equipment code or reservation number. One camera label opens its bookings directly. When several equipment labels appear together, choose a printed code to open that item’s bookings, or cancel to scan again. Results show a total with 20 bookings per page. The field selects the last lookup for the next keyboard scan. Handover is available during the booking window once required documents are acknowledged. Handover and return each require a separate action. | Five-role counter tests, text lookup, on-device QR decoding when native detection is unavailable and browser tests for choosing either label |
 | Return condition | Good, damaged, or missing parts. Problems require notes and atomically create a maintenance record linked to the returned reservation and reporting manager. The item stays under repair until resolved. | Five-role return tests; browser damaged return and repair resolution |
 | Clone equipment | Own-lab manager supplies a new name/unique serial. Tags are copied; QR is new. Photos, documents, bookings and repair history are deliberately not copied. | `EquipmentManagerToolsTest`; browser clone and audit history |
 | Bulk QR printing | Manager's lab or head's department, with optional authorized lab selection. Print layout hides navigation and controls. | `EquipmentManagerToolsTest`; browser print-media checks |
@@ -38,7 +38,7 @@ Evidence: five-role `DepartmentReportExtrasTest`, `QualityOfLifeIntegrationTest`
 
 ## Shared features
 
-- Header equipment search by name, serial or QR code; `/` focuses it outside editable controls.
+- Header equipment search by name, serial or QR code. `Alt + /` focuses it outside editable controls.
 - Breadcrumbs and Back to list preserve normalized local filter URLs. They never trust an external referrer URL.
 - Per-user light/dark/device theme and remembered sort/filter choices. Clear filter also removes its remembered state; remembering can be disabled.
 - Sidebar initials avatar, role links, mobile navigation and keyboard focus.
@@ -97,7 +97,7 @@ The browser runner creates an isolated temporary SQLite database, applies migrat
 ## Needs manual check on target devices
 
 1. **Windows setup:** extract the ZIP, enable the listed PHP extensions and run `setup-demo.bat`. Confirm the page opens with `php artisan serve`. Run setup again and confirm the key/database are preserved. Linux fresh-extraction setup and rerun are automated; Windows execution was not available here.
-2. **Physical camera and labels:** sign in as `manager1@equip.test` on an HTTPS deployment (or a local secure context), open Handover counter, allow the camera and scan a printed Electronics Lab QR label. Confirm the displayed booking belongs to that lab. Text/keyboard and unsupported-camera fallback were automated; a real phone/printer was not.
+2. **Physical camera and labels.** Sign in as a lab manager on an HTTPS deployment and open the handover counter. Place two printed labels for equipment with approved or checked-out bookings in that lab side by side. Tap **Scan QR with camera**. When both codes appear, choose the second label and confirm its booking opens. Repeat with the first label, then cancel a third scan and verify the counter accepts a typed code. Try this on a physical phone with QR scanning support.
 3. **Calendar app:** as `student1@equip.test` or `faculty1@equip.test`, download an approved reservation and import it into the calendar application you intend to use. Check the local-time conversion. File structure, escaping, authorization and browser download were automated.
 4. **Hosted scheduler/mail:** verify the host runs Laravel's scheduler while a checkout approaches its end. For password-reset inbox delivery, configure and check the intended mail transport. No external email was sent during verification.
 

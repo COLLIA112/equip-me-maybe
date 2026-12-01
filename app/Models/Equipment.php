@@ -48,11 +48,24 @@ class Equipment extends Model
         });
     }
 
+    public static function findByPrintedCode(string $code): ?self
+    {
+        // Older SQLite databases can contain mixed-case labels or even case-only duplicates.
+        $matches = static::whereRaw('UPPER(qr_code) = ?', [strtoupper($code)])->limit(2)->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $field === 'qr_code' ? static::findByPrintedCode($value) : parent::resolveRouteBinding($value, $field);
+    }
+
     public static function generateCode(): string
     {
         do {
             $code = 'EQ-'.Str::upper(Str::random(8));
-        } while (static::where('qr_code', $code)->exists());
+        } while (static::whereRaw('UPPER(qr_code) = ?', [$code])->exists());
 
         return $code;
     }

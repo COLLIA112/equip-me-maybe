@@ -7,6 +7,7 @@ use App\Http\Resources\AuthorizationResource;
 use App\Http\Resources\ReservationResource;
 use App\Models\Equipment;
 use App\Models\Reservation;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CheckpointController extends Controller
@@ -20,13 +21,15 @@ class CheckpointController extends Controller
     }
 
     /** GET /api/reservations/active : everything currently checked out. */
-    public function active(): AnonymousResourceCollection
+    public function active(Request $request): AnonymousResourceCollection
     {
+        $request->validate(['page' => ['sometimes', 'integer', 'min:1']]);
+
         $reservations = Reservation::query()
             ->checkedOut()
             ->with(['equipment', 'user'])
-            ->orderBy('ends_at')
-            ->get();
+            ->orderBy('ends_at')->orderBy('id')
+            ->paginate(20)->withQueryString();
 
         return ReservationResource::collection($reservations);
     }
