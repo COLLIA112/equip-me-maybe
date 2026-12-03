@@ -107,6 +107,37 @@ class ReservationRulesTest extends TestCase
         $service->approve($staleReservation, $manager);
     }
 
+
+    public function test_lab_manager_can_reject_handover_and_receive_only_their_lab_reservations(): void
+    {
+        $item = Equipment::factory()->create();
+        $manager = User::factory()->labManager($item->lab)->create();
+        $borrower = User::factory()->student()->create();
+        $outsider = User::factory()->labManager()->create();
+
+        $pending = Reservation::factory()->for($item)->for($borrower, 'user')->create();
+        $this->actingAs($manager)->patch(route('reservations.reject', $pending))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(ReservationStatus::Rejected, $pending->fresh()->status);
+
+        $start = now()->subMinute();
+        $checkout = Reservation::factory()->for($item)->for($borrower, 'user')->approved()->create([
+            'starts_at' => $start,
+            'ends_at' => now()->addHour(),
+        ]);
+
+        $this->actingAs($outsider)->patch(route('reservations.handover', $checkout))->assertForbidden();
+        $this->actingAs($manager)->patch(route('reservations.handover', $checkout))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(ReservationStatus::CheckedOut, $checkout->fresh()->status);
+        $this->assertSame(\App\Enums\EquipmentStatus::Reserved, $item->fresh()->status);
+
+        $this->patch(route('reservations.return', $checkout), ['return_condition' => 'good'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(ReservationStatus::Returned, $checkout->fresh()->status);
+        $this->assertSame(\App\Enums\EquipmentStatus::Available, $item->fresh()->status);
+    }
+
     public function test_faculty_can_reserve_but_security_auditor_cannot(): void
     {
         $item = Equipment::factory()->create();
