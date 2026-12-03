@@ -74,14 +74,6 @@
             'tags.*'
         ];
 
-        if (Route::has('equipment.tools.index')) {
-            $links[] = [
-                'Equipment tools',
-                route('equipment.tools.index'),
-                'equipment.tools.*'
-            ];
-        }
-
         if (Route::has('lab-closures.index')) {
             $links[] = [
                 'Lab closures',
@@ -145,8 +137,6 @@
         'Maintenance' => 'M14 6l4 4 M5 19l9-9 M16 3a5 5 0 0 0-6 6L3 16v5h5l7-7a5 5 0 0 0 6-6l-4 3-4-4 3-4z',
 
         'Tags' => 'M3 3h8l10 10-8 8L3 11V3z M7.5 7.5h.01',
-
-        'Equipment tools' => 'M4 7h16v14H4z M9 7V3h6v4 M4 12h16',
 
         'Lab closures' => 'M8 2v4 M16 2v4 M3 10h18 M3 4h18v17H3z M9 14l6 5 M15 14l-6 5',
 
