@@ -236,14 +236,27 @@ class EquipmentController extends Controller
             fn ($q) => $q->where('department_id', $user->department_id)
         )->exists(), 403);
 
-        $equipment = Equipment::create([
-            'lab_id' => $labId,
-            'name' => $request->string('name'),
-            'serial_number' => $request->string('serial_number'),
-            'photo_path' => $request->file('photo')?->store('equipment', 'public'),
-        ]);
-        $equipment->tags()->sync($request->input('tags', []));
-        ActivityRecorder::record('equipment.created', $user, $equipment, details: ['name' => $equipment->name, 'serial_number' => $equipment->serial_number]);
+        $photoPath = $this->storeEquipmentPhoto($request);
+
+        try {
+            $equipment = DB::transaction(function () use ($request, $user, $labId, $photoPath) {
+                $equipment = Equipment::create([
+                    'lab_id' => $labId,
+                    'name' => $request->string('name'),
+                    'serial_number' => $request->string('serial_number'),
+                    'photo_path' => $photoPath,
+                ]);
+                $equipment->tags()->sync($request->input('tags', []));
+                ActivityRecorder::record('equipment.created', $user, $equipment, details: ['name' => $equipment->name, 'serial_number' => $equipment->serial_number]);
+
+                return $equipment;
+            });
+        } catch (\Throwable $exception) {
+            if ($photoPath) {
+                Storage::disk('public')->delete($photoPath);
+            }
+            throw $exception;
+        }
 
         return redirect()->route('equipment.show', $equipment)->with('status', 'Equipment added.');
     }
@@ -259,23 +272,51 @@ class EquipmentController extends Controller
     {
         $this->authorize('update', $equipment);
 
+        $oldPhotoPath = $equipment->photo_path;
+        $newPhotoPath = $request->hasFile('photo') ? $this->storeEquipmentPhoto($request) : null;
         $data = [
             'name' => $request->string('name'),
             'serial_number' => $request->string('serial_number'),
         ];
-
-        if ($photo = $request->file('photo')) {
-            if ($equipment->photo_path) {
-                Storage::disk('public')->delete($equipment->photo_path);
-            }
-            $data['photo_path'] = $photo->store('equipment', 'public');
+        if ($request->hasFile('photo')) {
+            $data['photo_path'] = $newPhotoPath;
         }
 
-        $equipment->update($data);
-        $equipment->tags()->sync($request->input('tags', []));
-        ActivityRecorder::record('equipment.updated', $request->user(), $equipment, details: ['name' => $equipment->name, 'serial_number' => $equipment->serial_number]);
+        try {
+            DB::transaction(function () use ($equipment, $data, $request) {
+                $equipment->update($data);
+                $equipment->tags()->sync($request->input('tags', []));
+                ActivityRecorder::record('equipment.updated', $request->user(), $equipment, details: ['name' => $equipment->name, 'serial_number' => $equipment->serial_number]);
+            });
+        } catch (\Throwable $exception) {
+            if ($newPhotoPath) {
+                Storage::disk('public')->delete($newPhotoPath);
+            }
+            throw $exception;
+        }
+
+        // Keep the previous image until the database points at the replacement.
+        if ($newPhotoPath && $oldPhotoPath && $oldPhotoPath !== $newPhotoPath) {
+            DB::afterCommit(fn () => Storage::disk('public')->delete($oldPhotoPath));
+        }
 
         return redirect()->route('equipment.show', $equipment)->with('status', 'Equipment updated.');
+    }
+
+    /** Store on the public disk and fail validation rather than persisting a broken path. */
+    private function storeEquipmentPhoto(Request $request): ?string
+    {
+        $photo = $request->file('photo');
+        if (! $photo) {
+            return null;
+        }
+
+        $path = $photo->store('equipment', 'public');
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages(['photo' => 'The equipment photo could not be stored. Please try again.']);
+        }
+
+        return $path;
     }
 
     public function destroy(Request $request, Equipment $equipment): RedirectResponse

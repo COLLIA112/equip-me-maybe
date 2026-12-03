@@ -56,28 +56,7 @@
                     </a>
 
                 @endif
-    @if (
-        auth()->user()->hasRole(\App\Enums\Role::LabManager) ||
-        auth()->user()->hasRole(\App\Enums\Role::DepartmentHead)
-    )
-        @if (Route::has('equipment.tools.index'))
-            <a href="{{ route('equipment.tools.index') }}"
-            class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-slate-100">
-                <svg class="h-5 w-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M4 7h16v14H4z M9 7V3h6v4 M4 12h16"/>
-                </svg>
 
-                Equipment tools
-            </a>
-        @endif
-    @endif
-    
                 @can('create', \App\Models\Equipment::class)
 
                     <a href="{{ route('equipment.create') }}"

@@ -79,6 +79,16 @@ class SystemCompletionTest extends TestCase
         $item = Equipment::firstOrFail();
         Storage::disk('public')->assertExists($item->photo_path);
         $this->assertSame('https://cdn.example.test/photos/'.$item->photo_path, $item->photo_url);
+
+        $oldPhotoPath = $item->photo_path;
+        $this->put(route('equipment.update', $item), $payload + [
+            'photo' => UploadedFile::fake()->image('replacement.jpg'),
+        ])->assertSessionHasNoErrors();
+
+        $item->refresh();
+        $this->assertNotSame($oldPhotoPath, $item->photo_path);
+        Storage::disk('public')->assertExists($item->photo_path);
+        // The old file is removed after the surrounding transaction commits.
     }
 
     public function test_qr_label_requires_management_permission(): void
@@ -127,43 +137,69 @@ class SystemCompletionTest extends TestCase
         $item = Equipment::factory()->create();
         $student = User::factory()->student()->create();
         $faculty = User::factory()->faculty()->create();
+        $otherFaculty = User::factory()->faculty()->create();
+        $priorityFaculty = User::factory()->faculty()->create();
+
         $start = now()->addDay()->startOfDay()->addHours(9);
         $end = $start->copy()->addHours(2);
-        $window = ['starts_at' => $start->toDateTimeString(), 'ends_at' => $end->toDateTimeString()];
+        $window = [
+            'starts_at' => $start->toDateTimeString(),
+            'ends_at' => $end->toDateTimeString(),
+        ];
+
         $studentPending = Reservation::factory()->for($item)->for($student, 'user')->create($window);
-        $facultyPending = Reservation::factory()->for($item)->for($faculty, 'user')->create($window);
+
+        // Another faculty member's pending request must not be displaced.
+        $facultyPending = Reservation::factory()->for($item)->for($otherFaculty, 'user')->create($window);
+
         $backToBack = Reservation::factory()->for($item)->for($student, 'user')->create([
             'starts_at' => $end,
             'ends_at' => $end->copy()->addHour(),
         ]);
 
-        $this->actingAs($student)->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+        $this->actingAs($student)
+            ->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
             ->assertSessionHasErrors('is_class_session');
-        $this->actingAs($faculty)->post(route('reservations.store', $item), $window)
+
+        $this->actingAs($faculty)
+            ->post(route('reservations.store', $item), $window)
             ->assertSessionHasNoErrors();
+
         $this->assertSame(ReservationStatus::Pending, $studentPending->fresh()->status);
 
-        $this->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+        // A different faculty member submits the priority class-session request.
+        $this->actingAs($priorityFaculty)
+            ->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(ReservationStatus::Rejected, $studentPending->fresh()->status);
         $this->assertSame(ReservationStatus::Pending, $facultyPending->fresh()->status);
         $this->assertSame(ReservationStatus::Pending, $backToBack->fresh()->status);
-        $this->assertTrue($faculty->reservations()->where('is_class_session', true)->sole()->is_class_session);
+
+        $this->assertTrue(
+            $priorityFaculty->reservations()
+                ->where('is_class_session', true)
+                ->sole()
+                ->is_class_session
+        );
     }
 
     public function test_priority_leaves_all_requests_alone_when_a_blocking_booking_exists(): void
     {
         $faculty = User::factory()->faculty()->create();
         $start = now()->addDay()->setTime(9, 0);
-        $window = ['starts_at' => $start->toDateTimeString(), 'ends_at' => $start->copy()->addHours(2)->toDateTimeString()];
+        $window = [
+            'starts_at' => $start->toDateTimeString(),
+            'ends_at' => $start->copy()->addHours(2)->toDateTimeString(),
+        ];
 
         foreach (ReservationStatus::blocking() as $status) {
             $item = Equipment::factory()->create();
             $blocker = Reservation::factory()->for($item)->status($status)->create($window);
             $studentPending = Reservation::factory()->for($item)->create($window);
 
-            $this->actingAs($faculty)->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+            $this->actingAs($faculty)
+                ->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
                 ->assertSessionHasErrors('starts_at');
 
             $this->assertSame($status, $blocker->fresh()->status);
