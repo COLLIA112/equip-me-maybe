@@ -207,7 +207,9 @@ class RoleRegressionTest extends TestCase
         };
         $allowed = $action === 'cancel' ? in_array($role, ['student', 'faculty'], true) : $role === 'lab_manager';
         $window = $action === 'handover' ? ['starts_at' => now()->subMinute(), 'ends_at' => now()->addHour()] : [];
-        $reservation = Reservation::factory()->for($item)->for($user, 'user')->create(['status' => $before] + $window);
+        // A manager must process another borrower's reservation, never their own.
+        $borrower = $role === 'lab_manager' ? User::factory()->student()->create() : $user;
+        $reservation = Reservation::factory()->for($item)->for($borrower, 'user')->create(['status' => $before] + $window);
         $response = $this->actingAs($user)->patch(route('reservations.'.$action, $reservation));
         if ($allowed) {
             $response->assertSessionHasNoErrors()->assertRedirect();
