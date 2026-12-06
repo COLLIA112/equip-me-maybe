@@ -1,6 +1,6 @@
 {
   "branch": "feature/qr-and-api",
-  "source_commit": "647e4a7090f8d7061f4ea951bd295b381f9d3802",
+  "source_commit": "594d9834a524661b670d2cee617a1d0086b7fc55",
   "verification": {
     "phpunit_passed": 470,
     "phpunit_skipped": 1,
