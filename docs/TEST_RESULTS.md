@@ -2,18 +2,20 @@
 
 ## Checkpoint API and QR feature branch
 
-Verified on 6 December 2026 (Asia/Manila). The source commit is `6bf93eecc2c75fc746e72ca1c544a09fac4346ce` on `feature/qr-and-api`. The branch's subsequent metadata commit records the results. [Release manifest](../RELEASE.json)
+Verified on 6 December 2026 (Asia/Manila). The submitted commit tested was `27eedbbabf7b2570d8ceb8a47e3ff2b7a4949be8` on `feature/qr-and-api`. The following documentation commit records these results and updates the seeder guidance. [Release manifest](../RELEASE.json)
 
 | Check | Result |
 |---|---|
 | `php artisan test --compact` on SQLite | 471 passed, 5,748 assertions. The MariaDB concurrency case was skipped in this run |
 | `ConcurrentApprovalTest` on an isolated MariaDB 10.4.32 database | 1 passed, 8 assertions |
 | `CheckpointApiTest` on an isolated MariaDB 10.4.32 database | 13 passed, 118 assertions |
+| `DemoSeederTest` and `SeederRecoveryTest` on isolated MariaDB 10.4.32 | 6 passed, 3,720 assertions |
 | `npm run build` | Passed |
-| `npm run test:browser` in Chromium | 114 passed across lifecycle/API, UI, and additional checks |
+| `npm run test:browser` in Chromium | 114 passed (20 lifecycle/API, 54 UI, 40 additional checks) |
+| Bearer-authenticated live checkout pagination | 43 checkouts across three pages of 20, 20, and 3, with each ID returned exactly once |
 | Newman collection run with 23 checkouts and a limited token | 15 requests, 25 assertions, zero failures |
 
-The browser suite simulated a disconnect, restarted scanning, decoded a generated QR label, and verified that the print view contained exactly the two selected labels. The auditor recovery check follows a forbidden page back home and switches to a manager account. Earlier exploratory checks covered a 43-checkout fixture and scoped QR selection in Edge. A focused contrast check passed with the login card's entrance animation paused 70 milliseconds into its slide. Verification on a physical camera and printer is still pending.
+The browser suite simulated a disconnect, restarted scanning, decoded a generated QR label, and verified that the print view contained exactly the two selected labels. The auditor recovery check follows a forbidden page back home and switches to a manager account. The seeder tests reran the seeder and verified stable record counts, recovery of missing records, and preservation of existing edits. Verification on a physical camera and printer is still pending.
 
 ## November quality-of-life release
 

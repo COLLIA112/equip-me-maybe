@@ -1,14 +1,19 @@
 {
   "branch": "feature/qr-and-api",
-  "source_commit": "6bf93eecc2c75fc746e72ca1c544a09fac4346ce",
+  "source_commit": "27eedbbabf7b2570d8ceb8a47e3ff2b7a4949be8",
   "verification": {
     "phpunit_passed": 471,
     "phpunit_skipped": 1,
     "phpunit_assertions": 5748,
     "concurrency": "Passed separately on MariaDB 10.4.32",
     "checkpoint_mariadb_passed": 13,
+    "seeder_mariadb_passed": 6,
     "browser_passed": 114,
     "browser_failed": 0,
+    "checkout_pagination": {
+      "total": 43,
+      "page_sizes": [20, 20, 3]
+    },
     "postman_requests": 15,
     "postman_assertions": 25,
     "frontend_build": "passed"
