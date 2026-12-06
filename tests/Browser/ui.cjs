@@ -51,6 +51,18 @@ async function check(name,fn){try{const details=await fn();results.push({name,st
   }
  }
  if(contexts.auditor){for(const path of ['/dashboard','/profile','/documents/checklist','/equipment'])await check('auditor forbidden '+path,async()=>{const r=await contexts.auditor.page.goto(base+path);assert(r.status()===403,'expected403 actual'+r.status());return {status:r.status()};});}
+ if(contexts.auditor)await check('auditor can return home from a forbidden page and switch to a manager account',async()=>{
+  const page=contexts.auditor.page;
+  await page.getByRole('link',{name:'Back to home'}).click();
+  assert(await page.getByRole('heading',{name:'Checkpoint API access'}).isVisible(),'auditor landing page missing');
+  assert(await page.getByRole('link',{name:'Open dashboard'}).count()===0,'auditor was offered an inaccessible dashboard');
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('link',{name:'Sign in',exact:true}).click();
+  await page.locator('#email').fill('manager1@equip.test');
+  await page.locator('#password').fill('password');
+  await Promise.all([page.waitForURL(base+'/dashboard'),page.getByRole('button',{name:'Log in',exact:true}).click()]);
+  assert(await page.locator('nav[aria-label="Main navigation"]').isVisible(),'manager workspace did not open');
+ });
  const student=contexts.student?.page;
  if(student){
   await student.setViewportSize({width:1440,height:1000});

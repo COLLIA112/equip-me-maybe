@@ -4,7 +4,7 @@ Start the local demo at `http://127.0.0.1:8000` and import the [Postman collecti
 
 ## Authentication and requests
 
-Every protected request requires `Authorization: Bearer {{token}}`. The user must currently be a security auditor and the token must allow `checkpoint:verify`. A web session alone cannot authenticate these requests. The token expires 12 hours after issuance by default. Set `CHECKPOINT_TOKEN_TTL_MINUTES` to configure the lifetime. Auditors use the API and cannot access the application dashboard.
+Every protected request requires `Authorization: Bearer {{token}}`. The user must currently be a security auditor and the token must allow `checkpoint:verify`. A web session alone cannot authenticate these requests. The token expires 12 hours after issuance by default. Set `CHECKPOINT_TOKEN_TTL_MINUTES` to configure the lifetime. Signing in as an auditor in the browser opens a page with checkpoint access information and a sign-out button. Protected workspace pages still return `403` for this role.
 
 | Postman request | Method and path | Successful response |
 |---|---|---|
