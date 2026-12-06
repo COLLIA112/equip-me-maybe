@@ -1,5 +1,22 @@
 # Executed release verification
 
+## Checkpoint API and QR feature branch
+
+Verified on 6 December 2026 (Asia/Manila). The source commit is `647e4a7090f8d7061f4ea951bd295b381f9d3802` on `feature/qr-and-api`. The branch's subsequent metadata commit records the results. [Release manifest](../RELEASE.json)
+
+| Check | Result |
+|---|---|
+| `php artisan test --compact` on SQLite | 470 passed, 5,727 assertions. The MariaDB concurrency case was skipped in this run |
+| `ConcurrentApprovalTest` on an isolated MariaDB 10.4.32 database | 1 passed, 8 assertions |
+| `CheckpointApiTest` on an isolated MariaDB 10.4.32 database | 13 passed, 118 assertions |
+| `npm run build` | Passed |
+| `npm run test:browser` in Chromium | 113 passed across lifecycle/API, UI, and additional checks |
+| Newman collection run with 23 checkouts and a limited token | 15 requests, 25 assertions, zero failures |
+
+The browser suite decoded a generated QR label from a simulated camera feed and verified that the print view contained exactly the two selected labels. Verification on a physical camera and printer is still pending.
+
+## November quality-of-life release
+
 Recorded on 16 November 2026 (Asia/Manila). The local branch is `feature/quality-of-life`; no GitHub push or main-branch modification was performed. These results concern the uploaded project plus the implemented original phases and additional improvements.
 
 ## Final command output

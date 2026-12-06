@@ -1,12 +1,19 @@
 {
-  "branch": "feature/quality-of-life",
-  "source_commit": "e1d7b5b58bece8e4433fa62ce22a9b25f940733b",
+  "branch": "feature/qr-and-api",
+  "source_commit": "647e4a7090f8d7061f4ea951bd295b381f9d3802",
   "verification": {
-    "phpunit_passed": 439,
-    "concurrency": "MariaDB verified",
-    "browser_passed": 112
+    "phpunit_passed": 470,
+    "phpunit_skipped": 1,
+    "phpunit_assertions": 5727,
+    "concurrency": "Passed separately on MariaDB 10.4.32",
+    "checkpoint_mariadb_passed": 13,
+    "browser_passed": 113,
+    "browser_failed": 0,
+    "postman_requests": 15,
+    "postman_assertions": 25,
+    "frontend_build": "passed"
   },
-  "php_dependencies_included": true,
-  "frontend_build_included": true,
+  "php_dependencies_included": false,
+  "frontend_build_included": false,
   "environment_or_database_included": false
 }
