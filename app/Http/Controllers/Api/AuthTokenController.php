@@ -7,8 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthTokenController extends Controller
@@ -35,7 +35,7 @@ class AuthTokenController extends Controller
         return response()->json([
             'token' => $token->plainTextToken,
             'abilities' => ['checkpoint:verify'],
-        ]);
+        ])->header('Cache-Control', 'no-store');
     }
 
     /** DELETE /api/logout : revoke the current token. */

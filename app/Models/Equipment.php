@@ -19,6 +19,8 @@ class Equipment extends Model
 {
     use HasFactory;
 
+    public const QR_CODE_PATTERN = '/\AEQ-[A-Z0-9-]+\z/i';
+
     protected $table = 'equipment';
 
     protected $fillable = ['lab_id', 'name', 'serial_number', 'qr_code', 'status', 'photo_path'];

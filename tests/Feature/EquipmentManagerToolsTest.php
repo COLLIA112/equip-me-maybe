@@ -36,7 +36,8 @@ class EquipmentManagerToolsTest extends TestCase
         $this->actingAs($this->actor($role, $lab));
         if (in_array($role, [Role::LabManager, Role::DepartmentHead], true)) {
             $this->get(route('equipment.tools.index'))->assertOk()->assertSee($item->name);
-            $this->get(route('equipment.tools.labels'))->assertOk()->assertSee('QR code for '.$item->qr_code)->assertSee('Print labels');
+            $this->get(route('equipment.tools.labels'))->assertOk()->assertSee('QR code for '.$item->qr_code)
+                ->assertSee('Select label for '.$item->name)->assertSee('Print selected labels');
             $this->get(route('equipment.tools.export'))->assertDownload('equipment-export.csv');
             $this->get(route('equipment.tools.template'))->assertDownload('equipment-import-template.csv');
         } else {

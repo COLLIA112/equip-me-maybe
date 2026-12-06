@@ -37,7 +37,8 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    // The checkpoint API uses personal access tokens exclusively.
+    'guard' => [],
 
     /*
     |--------------------------------------------------------------------------

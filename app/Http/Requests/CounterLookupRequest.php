@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Role;
+use App\Models\Equipment;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CounterLookupRequest extends FormRequest
@@ -14,6 +15,13 @@ class CounterLookupRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['code' => [$this->isMethod('post') ? 'required' : 'nullable', 'string', 'max:100', 'regex:/^(?:EQ-[A-Za-z0-9-]+|#?[0-9]+)$/']];
+        return ['code' => [
+            'bail', $this->isMethod('post') ? 'required' : 'nullable', 'string', 'max:100',
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! preg_match(Equipment::QR_CODE_PATTERN, $value) && ! preg_match('/\A#?[0-9]+\z/', $value)) {
+                    $fail('Enter an equipment code such as EQ-ABCD1234 or a reservation number.');
+                }
+            },
+        ]];
     }
 }

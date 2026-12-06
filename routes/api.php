@@ -13,7 +13,6 @@ Route::middleware(['auth:sanctum', 'abilities:checkpoint:verify', 'can:verify_ch
     Route::delete('/logout', [AuthTokenController::class, 'destroy']);
 
     Route::get('/equipment', [EquipmentController::class, 'index']);
-    Route::get('/equipment/{equipment:qr_code}/authorization', [CheckpointController::class, 'authorization'])
-        ->missing(fn () => response()->json(['message' => 'Equipment not found.'], 404));
+    Route::get('/equipment/{code}/authorization', [CheckpointController::class, 'authorization']);
     Route::get('/reservations/active', [CheckpointController::class, 'active']);
 });

@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const artifacts=fs.mkdtempSync(path.join(os.tmpdir(),'equip-maybe-browser-'));
 const port=process.env.QA_PORT||'8012';const base='http://127.0.0.1:'+port;
-const env={...process.env,APP_ENV:'testing',APP_DEBUG:'false',APP_KEY:'base64:'+randomBytes(32).toString('base64'),APP_URL:base,DB_CONNECTION:'sqlite',DB_DATABASE:path.join(artifacts,'browser.sqlite'),DB_URL:'',CACHE_STORE:'array',SESSION_DRIVER:'file',QUEUE_CONNECTION:'sync',MAIL_MAILER:'log',BCRYPT_ROUNDS:'4',QA_BASE_URL:base,QA_PROJECT_DIR:root,QA_ARTIFACT_DIR:artifacts};
+const env={...process.env,APP_ENV:'testing',APP_DEBUG:'false',APP_KEY:'base64:'+randomBytes(32).toString('base64'),APP_URL:base,DB_CONNECTION:'sqlite',DB_DATABASE:path.join(artifacts,'browser.sqlite'),DB_URL:'',CACHE_STORE:'array',SESSION_DRIVER:'database',VIEW_COMPILED_PATH:path.join(artifacts,'views'),QUEUE_CONNECTION:'sync',MAIL_MAILER:'log',BCRYPT_ROUNDS:'4',QA_BASE_URL:base,QA_PROJECT_DIR:root,QA_ARTIFACT_DIR:artifacts};
 fs.writeFileSync(env.DB_DATABASE,'');
+fs.mkdirSync(env.VIEW_COMPILED_PATH);
 function run(command,args,extra={}){const r=spawnSync(command,args,{cwd:root,env,encoding:'utf8',...extra});if(r.status!==0)throw Error(`${command} ${args.join(' ')}\n${r.stdout||''}${r.stderr||''}${r.error||''}`);return r.stdout;}
 let server;let failed=false;
 try{

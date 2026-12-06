@@ -265,7 +265,7 @@
 
             </div>
 
-            <dl class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-3">
 
                 @foreach ($notificationStats as $stat)
 
@@ -274,7 +274,7 @@
 
                         <div class="flex items-start justify-between gap-3">
 
-                            <div class="min-w-0">
+                            <dl class="min-w-0">
 
                                 <dt class="stat-label">
 
@@ -288,7 +288,7 @@
 
                                 </dd>
 
-                            </div>
+                            </dl>
 
                             <span class="notification-stat-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
                                   aria-hidden="true">
@@ -320,7 +320,7 @@
 
                 @endforeach
 
-            </dl>
+            </div>
 
         </section>
 
