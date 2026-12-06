@@ -330,15 +330,30 @@
 
     </div>
 
-    <div id="submission-status"
-         role="status"
-         aria-live="polite"
-         hidden
-         class="fixed bottom-4 right-4 z-50 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-lg">
 
-        Processing your request...
+<div id="submission-status"
+     role="status"
+     aria-live="polite"
+     aria-atomic="true"
+     hidden
+     class="submission-feedback print:hidden">
+
+    <span class="submission-spinner"
+          aria-hidden="true"></span>
+
+    <div class="submission-content">
+
+        <p class="submission-title">
+            Processing request
+        </p>
+
+        <p id="submission-message"
+           class="submission-message"></p>
 
     </div>
+
+</div>
+
 
     <x-confirm-action />
 

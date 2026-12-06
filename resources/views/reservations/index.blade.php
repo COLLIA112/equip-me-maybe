@@ -340,7 +340,7 @@
             </p>
 
             <x-card role="region"
-                    aria-label="Reservations table"
+                    aria-label="Reservation history table"
                     tabindex="0"
                     class="responsive-table ui-table reservation-history-table p-0">
 

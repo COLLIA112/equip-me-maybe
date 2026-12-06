@@ -1,16 +1,23 @@
 
-<p {{ $attributes->merge([
-    'class' => 'flex min-w-0 flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm leading-relaxed text-slate-600 sm:px-6'
+@props([
+    'title' => null,
+    'description' => null
+])
+
+<div {{ $attributes->merge([
+    'class' => 'ui-empty-state empty-state-redesign'
 ]) }}>
 
-    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-600"
+    <span class="empty-state-icon"
           aria-hidden="true">
 
-        <svg class="h-6 w-6"
+        <svg width="32"
+             height="32"
+             class="h-8 w-8 shrink-0"
              viewBox="0 0 24 24"
              fill="none"
              stroke="currentColor"
-             stroke-width="1.75"
+             stroke-width="1.5"
              stroke-linecap="round"
              stroke-linejoin="round"
              focusable="false">
@@ -23,8 +30,22 @@
 
     </span>
 
-    <span class="max-w-md break-words">
-        {{ $slot }}
-    </span>
+    @if ($title)
+        <p class="empty-state-title">
+            {{ $title }}
+        </p>
+    @endif
 
-</p>
+    <div class="empty-state-message">
+
+        {{ $slot }}
+
+    </div>
+
+    @if ($description)
+        <p class="empty-state-description">
+            {{ $description }}
+        </p>
+    @endif
+
+</div>
