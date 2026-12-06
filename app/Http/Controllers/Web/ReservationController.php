@@ -199,19 +199,29 @@ class ReservationController extends Controller
     public function counter(CounterLookupRequest $request)
     {
         $code = $request->validated('code');
+        $equipment = null;
         $reservations = collect();
         if (filled($code)) {
-            $reservations = Reservation::query()->with(['equipment', 'user'])
-                ->whereHas('equipment', fn ($query) => $query->where('lab_id', $request->user()->lab_id))
-                ->whereIn('status', [ReservationStatus::Approved, ReservationStatus::CheckedOut])
-                ->when(ctype_digit(ltrim($code, '#')),
-                    fn ($query) => $query->whereKey((int) ltrim($code, '#')),
-                    fn ($query) => $query->whereHas('equipment', fn ($item) => $item->where('qr_code', strtoupper($code))))
-                ->orderBy('starts_at')->limit(20)->get();
+            $number = ltrim($code, '#');
+            $byNumber = ctype_digit($number);
+            $labId = $request->user()->lab_id;
+            if (! $byNumber) {
+                $equipment = Equipment::where('lab_id', $labId)->where('qr_code', strtoupper($code))->first();
+            }
+
+            if ($byNumber || $equipment) {
+                $reservations = Reservation::query()->with(['equipment', 'user'])
+                    ->whereHas('equipment', fn ($query) => $query->where('lab_id', $labId))
+                    ->whereIn('status', [ReservationStatus::Approved, ReservationStatus::CheckedOut])
+                    ->when($byNumber,
+                        fn ($query) => $query->whereKey($number),
+                        fn ($query) => $query->whereBelongsTo($equipment))
+                    ->orderBy('starts_at')->limit(20)->get();
+            }
         }
         $missingDocuments = $this->service->missingDocumentMap($reservations);
 
-        return view('reservations.counter', compact('reservations', 'code', 'missingDocuments'));
+        return view('reservations.counter', compact('reservations', 'code', 'equipment', 'missingDocuments'));
     }
 
     public function counterLookup(CounterLookupRequest $request): RedirectResponse

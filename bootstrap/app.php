@@ -1,11 +1,14 @@
 <?php
 
+use App\Enums\Role;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Http\Request;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,15 +18,28 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prependToPriorityList(SubstituteBindings::class, CheckAbilities::class);
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->hasRole(Role::SecurityAuditor) ? '/' : route('dashboard'));
         $middleware->alias([
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // API routes always answer in JSON (401 for no token, 403 for missing ability).
         $exceptions->shouldRenderJsonWhen(
-            fn ($request, $e) => $request->is('api/*') || $request->expectsJson()
+            fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson()
         );
+
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+            if ($response instanceof JsonResponse && $request->is('api', 'api/*')) {
+                $body = json_decode($response->getContent(), true);
+                if ($response->isServerError()) {
+                    $response->setData(['message' => 'Server error.']);
+                } elseif (is_array($body)) {
+                    unset($body['exception'], $body['file'], $body['line'], $body['trace']);
+                    $response->setData($body);
+                }
+            }
+
+            return $response;
+        });
     })->create();

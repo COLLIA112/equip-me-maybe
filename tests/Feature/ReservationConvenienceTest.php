@@ -135,6 +135,12 @@ class ReservationConvenienceTest extends TestCase
         $foreign = Reservation::factory()->approved()->create();
         $this->actingAs($manager)->get(route('reservations.counter', ['code' => $item->qr_code]))->assertOk()->assertSee('Reservation #'.$own->id)->assertSee('Hand over');
         $this->get(route('reservations.counter', ['code' => (string) $foreign->id]))->assertOk()->assertDontSee('Reservation #'.$foreign->id)->assertSee('No approved or checked-out reservation');
+
+        $free = Equipment::factory()->create(['lab_id' => $item->lab_id, 'name' => 'Unbooked counter camera']);
+        $this->get(route('reservations.counter', ['code' => strtolower($free->qr_code)]))->assertOk()
+            ->assertSee($free->name)->assertSee('No approved or checked-out reservation for this equipment');
+        $this->get(route('reservations.counter', ['code' => $foreign->equipment->qr_code]))->assertOk()
+            ->assertDontSee($foreign->equipment->serial_number);
     }
 
     #[DataProvider('roles')]

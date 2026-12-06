@@ -42,6 +42,24 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_auditors_can_leave_a_forbidden_workspace_without_a_dashboard_loop(): void
+    {
+        $auditor = User::factory()->securityAuditor()->create();
+
+        $this->get('/dashboard')->assertRedirect(route('login'));
+        $this->post('/login', ['email' => $auditor->email, 'password' => 'password'])
+            ->assertRedirect('/')->assertSessionMissing('url.intended');
+        $this->assertAuthenticatedAs($auditor);
+
+        $this->get('/login')->assertRedirect('/');
+        $this->get('/dashboard')->assertForbidden()->assertSee('Back to home');
+        $this->get('/')->assertOk()->assertSee('Checkpoint API access')->assertSee('Sign out')->assertDontSee('Open dashboard');
+
+        $this->post('/logout')->assertRedirect('/');
+        $this->assertGuest();
+        $this->get('/')->assertOk()->assertSee('Sign in');
+    }
+
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();
