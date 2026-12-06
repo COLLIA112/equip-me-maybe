@@ -9,8 +9,9 @@ if (form) {
     let currentScan;
 
     function closeCamera() {
-        currentScan?.stream?.getTracks().forEach((track) => track.stop());
+        const stream = currentScan?.stream;
         currentScan = null;
+        stream?.getTracks().forEach((track) => track.stop());
         video.srcObject = null;
         video.hidden = true;
         start.hidden = false;
@@ -49,6 +50,19 @@ if (form) {
             }
 
             scan.stream = stream;
+            const [cameraTrack] = stream.getVideoTracks();
+            const handleCameraDisconnect = () => {
+                if (currentScan !== scan) return;
+
+                closeCamera();
+                status.textContent = 'Camera disconnected. Reconnect it to scan again or enter the equipment code.';
+                start.focus();
+            };
+            if (cameraTrack?.readyState !== 'live') {
+                handleCameraDisconnect();
+                return;
+            }
+            cameraTrack.addEventListener('ended', handleCameraDisconnect, { once: true });
             video.srcObject = stream;
             video.hidden = false;
             await video.play();

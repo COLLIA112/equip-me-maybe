@@ -41,7 +41,7 @@ try{
   await m.waitForFunction(()=>document.querySelector('[data-counter-scan-status]').textContent.includes('Could not start'));
   assert(await m.locator('#counter-code').isVisible(),'text fallback missing');
  });
- await check('camera stops and scans a real generated equipment label',async()=>{
+ await check('camera stops, recovers from a disconnect, and scans a real equipment label',async()=>{
   await m.goto(base+`/equipment/${fixtures.active.equipment}/qr-label`);
   const label=m.getByRole('img',{name:'QR code for '+fixtures.active.code}).locator('svg');
   const svg=await label.evaluate(el=>new XMLSerializer().serializeToString(el));
@@ -68,6 +68,19 @@ try{
   await m.waitForFunction(()=>document.querySelector('[data-counter-scan-status]').textContent.includes('Point the camera'));
   await m.getByRole('button',{name:'Stop camera'}).click();
   assert(await m.evaluate(()=>window.testCamera.getTracks().every(track=>track.readyState==='ended')),'camera track did not stop');
+
+  await start.click();
+  await m.waitForFunction(()=>document.querySelector('[data-counter-scan-status]').textContent.includes('Point the camera'));
+  await m.evaluate(()=>{
+   const [track]=window.testCamera.getVideoTracks();
+   track.stop();
+   track.dispatchEvent(new Event('ended'));
+  });
+  await m.waitForFunction(()=>document.querySelector('[data-counter-scan-status]').textContent.includes('Camera disconnected'));
+  assert(await m.locator('[data-counter-video]').isHidden(),'preview remained visible after disconnect');
+  assert(await m.locator('#counter-code').isEnabled(),'manual code entry unavailable after disconnect');
+  assert(await start.evaluate(button=>document.activeElement===button),'scan button did not regain focus');
+
   await m.evaluate(()=>{window.drawLabel=true;});
   await submit(m,start);
   assert((await m.locator('main').innerText()).includes('Reservation #'+fixtures.active.reservation),'decoded label did not identify its checkout');
