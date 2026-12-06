@@ -176,6 +176,7 @@
 
         @endif
 
+
         {{-- No results --}}
         @if (filled($code) && $reservations->isEmpty())
 
@@ -183,19 +184,39 @@
 
                 <div class="counter-empty-icon">
                     <svg aria-hidden="true" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor"
-                         stroke-width="1.8">
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.8">
                         <circle cx="11" cy="11" r="7"/>
                         <path d="m16 16 5 5M8 11h6"/>
                     </svg>
                 </div>
 
-                <h2>No matching bookings</h2>
+                @if ($equipment)
+                    <h2>No active booking found</h2>
 
-                <p>
-                    No approved or checked-out reservation was found in your lab.
-                    Check the code or booking status.
-                </p>
+                    <p>
+                        The equipment was identified, but no approved or
+                        checked-out reservation was found in your lab.
+                    </p>
+
+                    <h3>
+                        <a class="counter-link"
+                        href="{{ route('equipment.show', $equipment) }}">
+                            {{ $equipment->name }}
+                        </a>
+                    </h3>
+
+                    <p>
+                        Serial number: {{ $equipment->serial_number }}
+                    </p>
+                @else
+                    <h2>No matching bookings</h2>
+
+                    <p>
+                        No approved or checked-out reservation was found
+                        in your lab. Check the code or booking status.
+                    </p>
+                @endif
 
                 <span class="counter-search-code">{{ $code }}</span>
 
@@ -206,6 +227,7 @@
             </section>
 
         @endif
+
 
         {{-- Matching reservations --}}
         @if ($reservations->isNotEmpty())

@@ -6,7 +6,7 @@ Read this fully before you touch the project. It takes 5 minutes and saves us ho
 
 ## 1. WARNINGS (read first)
 
-1. **Never run `php artisan db:seed` again.** The seeder is not safe to rerun yet. It crashes with `Duplicate entry 'Engineering'`. Reimon is fixing this.
+1. **Run `php artisan db:seed` only on a local demo database.** Reruns fill in missing demo records, reuse existing departments, and preserve edits to demo accounts and equipment. New demo accounts use a known password.
 2. **Never run `php artisan migrate:fresh` on a database you care about.** It deletes every table. Only use it on your own local database, and only when you are fine losing the data. After it, `php artisan migrate:fresh --seed` rebuilds the demo data.
 3. **Never push `.env`.** It holds your database password. It is already in `.gitignore`. If `git status` ever shows `.env`, stop and tell the group.
 4. **Never push `vendor/` or `node_modules/`.** Teammates rebuild them with `composer install` and `npm install`.
