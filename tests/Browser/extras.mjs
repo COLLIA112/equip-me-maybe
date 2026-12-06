@@ -19,8 +19,125 @@ async function downloadable(p,link,extension){const [d]=await Promise.all([p.wai
 async function theme(p,value){await p.locator('summary').filter({hasText:'Display settings'}).click();await p.locator('#display-theme').selectOption(value);await submit(p,p.getByRole('button',{name:'Save preferences'}));assert((await p.locator('html').getAttribute('data-theme'))===value,'theme not persisted');}
 try{
  const s=await account('student'),f=await account('faculty'),m=await account('manager'),h=await account('head');
- await check('Alt+/ focuses equipment search and searches a QR code',async()=>{await s.goto(base+'/equipment?clear=1');await s.keyboard.press('Alt+/');assert(await s.locator('#global-search').evaluate(el=>document.activeElement===el),'search not focused');await s.locator('#global-search').fill(fixtures.markall.code);await submit(s,s.getByRole('button',{name:'Search',exact:true}));assert(await s.getByRole('link',{name:'QA Extras Markall',exact:true}).count()===1,'QR search did not find item');});
- await check('breadcrumbs preserve filters and weekly calendar navigation',async()=>{await s.getByRole('link',{name:'QA Extras Markall',exact:true}).click();assert((await s.getByRole('link',{name:'Back to list'}).getAttribute('href')).includes('q='+fixtures.markall.code),'filters lost');assert(await s.getByRole('region',{name:'Weekly equipment bookings'}).count()===1,'week grid absent');await s.getByRole('link',{name:/Next week starting/}).click();assert(new URL(s.url()).searchParams.has('week'),'week navigation failed');});
+ await check(
+    'Alt + slash shortcut focuses equipment search without typing slash',
+    async () => {
+
+        await s.goto(base + '/equipment?clear=1');
+
+        const search = s.locator('#global-search');
+
+        await search.waitFor({
+            state: 'visible'
+        });
+
+        const originalValue = await search.inputValue();
+
+        await s.keyboard.press('Alt+Slash');
+
+        assert(
+            await search.evaluate(
+                element => document.activeElement === element
+            ),
+            'Equipment search was not focused'
+        );
+
+        assert(
+            (await search.inputValue()) === originalValue,
+            'Keyboard shortcut unexpectedly typed a character'
+        );
+
+        await search.fill(fixtures.markall.code);
+
+        await submit(
+            s,
+            s.getByRole('button', {
+                name: 'Search',
+                exact: true
+            })
+        );
+
+        const equipmentLink = s.getByRole('link', {
+            name: 'QA Extras Markall',
+            exact: true
+        });
+
+        await equipmentLink.waitFor({
+            state: 'visible'
+        });
+
+        assert(
+            await equipmentLink.count() === 1,
+            'QR search did not find the expected equipment'
+        );
+    }
+ );
+ await check(
+    'breadcrumbs preserve filters and weekly calendar navigation',
+    async () => {
+
+        // Start independently of the preceding test.
+
+        await s.goto(base + '/equipment?clear=1');
+
+        await s.locator('#global-search')
+            .fill(fixtures.markall.code);
+
+        await submit(
+            s,
+            s.getByRole('button', {
+                name: 'Search',
+                exact: true
+            })
+        );
+
+        const equipmentLink = s.getByRole('link', {
+            name: 'QA Extras Markall',
+            exact: true
+        });
+
+        await equipmentLink.waitFor({
+            state: 'visible'
+        });
+
+        await equipmentLink.click();
+
+        const backLink = s.getByRole('link', {
+            name: 'Back to list',
+            exact: true
+        });
+
+        const backHref = await backLink.getAttribute('href');
+
+        assert(
+            backHref,
+            'Back to list destination is missing'
+        );
+
+        const backUrl = new URL(backHref, base);
+
+        assert(
+            backUrl.searchParams.get('q') === fixtures.markall.code,
+            'Equipment search filter was not preserved'
+        );
+
+        assert(
+            await s.getByRole('region', {
+                name: 'Weekly equipment bookings'
+            }).count() === 1,
+            'Weekly equipment bookings calendar is missing'
+        );
+
+        await s.getByRole('link', {
+            name: /Next week starting/
+        }).click();
+
+        assert(
+            new URL(s.url()).searchParams.has('week'),
+            'Weekly calendar navigation failed'
+        );
+    }
+ );
  await check('mark-all stays disabled until both required PDFs downloaded',async()=>{await s.goto(base+`/equipment/${fixtures.markall.equipment}`);const button=s.getByRole('button',{name:'Mark all as read',exact:true});assert(await button.isDisabled(),'mark-all enabled before download');for(const id of fixtures.markall.documents){await Promise.all([s.waitForEvent('download'),s.locator(`a[href$="/documents/${id}/download"]`).click()]);}await s.reload();assert(await button.isEnabled(),'downloads did not enable mark-all');await submit(s,button);assert((await s.locator('progress').getAttribute('value'))==='2','progress not complete');});
  await check('checklist progress reflects acknowledged documents',async()=>{await s.goto(base+'/documents/checklist?clear=1');const progress=s.locator('progress');assert(await progress.count()===1,'checklist progress missing');assert(Number(await progress.getAttribute('value'))>=2,'acknowledged count not updated');});
  await check('wishlist saves unavailable item for faculty',async()=>{await f.goto(base+`/equipment/${fixtures.active.equipment}`);await submit(f,f.getByRole('button',{name:'Save to wishlist'}));await f.goto(base+'/wishlist');assert((await f.locator('main').innerText()).includes('QA Browser Active'),'saved item missing');});

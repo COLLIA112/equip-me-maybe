@@ -253,7 +253,7 @@
 
             </div>
 
-            <div class="flex flex-wrap items-end gap-3 sm:flex-nowrap">
+            <div class="catalog-search-row flex flex-wrap items-end gap-3 sm:flex-nowrap">
 
                 <div class="min-w-0 flex-1">
 
@@ -524,7 +524,7 @@
 
             @else
 
-                <div class="catalog-grid grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="catalog-grid grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 
                     @foreach ($equipment as $group)
 

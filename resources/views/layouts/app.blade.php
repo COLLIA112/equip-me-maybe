@@ -156,13 +156,29 @@
 
     {{-- Accessible form submission feedback --}}
 
-    <div id="submission-status"
-         role="status"
-         aria-live="polite"
-         aria-atomic="true"
-         hidden
-         class="fixed bottom-4 left-4 right-4 z-50 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-900 shadow-lg sm:left-auto sm:max-w-sm print:hidden">
+
+<div id="submission-status"
+     role="status"
+     aria-live="polite"
+     aria-atomic="true"
+     hidden
+     class="submission-feedback print:hidden">
+
+    <span class="submission-spinner"
+          aria-hidden="true"></span>
+
+    <div class="submission-content">
+
+        <p class="submission-title">
+            Processing request
+        </p>
+
+        <p id="submission-message"
+           class="submission-message"></p>
+
     </div>
+
+</div>
 
     {{-- Global confirmation dialog --}}
 

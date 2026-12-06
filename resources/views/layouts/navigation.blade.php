@@ -178,6 +178,11 @@
 {{-- Main sidebar --}}
 
 <aside
+    x-ref="navigationSidebar"
+    aria-label="Workspace navigation"
+    :role="sidebar ? 'dialog' : null"
+    :aria-modal="sidebar ? 'true' : null"
+    @keydown.tab="trapNavigationFocus($event)"
     :data-open="sidebar.toString()"
     class="workspace-sidebar invisible fixed inset-y-0 left-0 z-50 flex w-60 max-w-full -translate-x-full flex-col bg-[#111e34] text-white motion-safe:transition-transform motion-safe:duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 lg:visible lg:sticky lg:top-0 lg:col-start-1 lg:row-start-1 lg:h-screen lg:w-full lg:translate-x-0 print:hidden">
 

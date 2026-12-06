@@ -13,22 +13,33 @@ window.Alpine = Alpine;
 // Responsive Workspace Navigation
 // ==========================================
 
+
 Alpine.data('workspaceNavigation', () => ({
     sidebar: false,
+    previousOverflow: '',
 
     openMenu() {
+        if (this.sidebar) return;
+
+        this.previousOverflow = document.body.style.overflow;
         this.sidebar = true;
+
+        document.body.style.overflow = 'hidden';
 
         this.$nextTick(() => {
             this.$refs.closeMenu?.focus();
         });
     },
 
-    closeMenu() {
+    closeMenu(restoreFocus = true) {
+        if (!this.sidebar) return;
+
         this.sidebar = false;
 
+        document.body.style.overflow = this.previousOverflow;
+
         this.$nextTick(() => {
-            if (this.$refs.openMenu?.offsetWidth) {
+            if (restoreFocus && this.$refs.openMenu?.offsetWidth) {
                 this.$refs.openMenu.focus();
             }
         });
@@ -37,12 +48,59 @@ Alpine.data('workspaceNavigation', () => ({
     resetOnDesktop() {
         if (
             this.sidebar &&
-            this.$refs.openMenu?.offsetWidth === 0
+            window.matchMedia('(min-width: 1024px)').matches
         ) {
-            this.sidebar = false;
+            this.closeMenu(false);
+        }
+    },
+
+    trapNavigationFocus(event) {
+        if (!this.sidebar || event.key !== 'Tab') {
+            return;
+        }
+
+        const sidebar = this.$refs.navigationSidebar;
+
+        if (!sidebar) return;
+
+        const focusable = Array.from(
+            sidebar.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+            )
+        ).filter(element =>
+            element.getClientRects().length > 0 &&
+            !element.closest('[inert]')
+        );
+
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+
+        if (event.shiftKey &&
+            (active === first || !sidebar.contains(active))) {
+            event.preventDefault();
+            last.focus();
+        } else if (
+            !event.shiftKey &&
+            (active === last || !sidebar.contains(active))
+        ) {
+            event.preventDefault();
+            first.focus();
+        }
+    },
+
+    destroy() {
+        if (this.sidebar) {
+            document.body.style.overflow = this.previousOverflow;
         }
     },
 }));
+
 
 // ==========================================
 // Accessible Confirmation and Form Feedback
@@ -183,10 +241,20 @@ Alpine.data('confirmation', () => ({
         );
 
         if (status) {
-            status.hidden = false;
-            status.textContent =
-                'Processing your request. Please wait.';
-        }
+    const message = status.querySelector(
+        '#submission-message'
+    );
+
+    status.hidden = false;
+
+    if (message) {
+        message.textContent =
+            'Please wait while we complete your request.';
+    } else {
+        status.textContent =
+            'Processing your request. Please wait.';
+    }
+}
     },
 
     resetSubmittingForms() {
@@ -239,9 +307,18 @@ Alpine.data('confirmation', () => ({
         );
 
         if (status) {
-            status.textContent = '';
-            status.hidden = true;
-        }
+    const message = status.querySelector(
+        '#submission-message'
+    );
+
+    status.hidden = true;
+
+    if (message) {
+        message.textContent = '';
+    } else {
+        status.textContent = '';
+    }
+}
     },
 
     confirm() {

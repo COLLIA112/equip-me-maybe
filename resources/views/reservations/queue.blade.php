@@ -691,7 +691,7 @@
             </p>
 
             <x-card role="region"
-                    aria-label="Reservation queue table"
+                    aria-label="Reservation management queue table"
                     tabindex="0"
                     class="responsive-table ui-table queue-table p-0">
 
@@ -1243,67 +1243,76 @@
 
                                         {{-- Checked-out equipment --}}
 
-                                        @elseif ($r->status === \App\Enums\ReservationStatus::CheckedOut)
 
-                                            <form method="POST"
-                                                  action="{{ route('reservations.return', $r) }}"
-                                                  data-confirm="Record this item as returned?"
-                                                  class="queue-action-panel w-full space-y-3 rounded-xl border p-3">
+{{-- Checked-out equipment --}}
 
-                                                @csrf
-                                                @method('PATCH')
+@elseif ($r->status === \App\Enums\ReservationStatus::CheckedOut)
 
-                                                <p class="text-xs font-bold text-slate-950">
+    <details class="queue-return-disclosure"
+             @if ($errors->has('return_condition') || $errors->has('return_notes')) open @endif>
 
-                                                    Record equipment return
+        <summary class="queue-return-trigger">
 
-                                                </p>
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
 
-                                                @include('reservations._return-condition')
+                <path d="M3 12a9 9 0 1 0 3-6.7 M3 4v6h6"/>
 
-                                                <button type="submit"
-                                                        class="queue-handover-button inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white">
+            </svg>
 
-                                                    <svg class="h-5 w-5 shrink-0"
-                                                         viewBox="0 0 24 24"
-                                                         fill="none"
-                                                         stroke="currentColor"
-                                                         stroke-width="1.75"
-                                                         stroke-linecap="round"
-                                                         stroke-linejoin="round"
-                                                         aria-hidden="true">
+            <span>Receive return</span>
 
-                                                        <path d="M3 12a9 9 0 1 0 3-6.7 M3 4v6h6"/>
+            <svg class="queue-return-chevron"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 aria-hidden="true">
 
-                                                    </svg>
+                <path d="m6 9 6 6 6-6"/>
 
-                                                    Receive return
+            </svg>
 
-                                                </button>
+        </summary>
 
-                                            </form>
+        <form method="POST"
+              action="{{ route('reservations.return', $r) }}"
+              data-confirm="Record this item as returned?"
+              class="queue-return-form">
 
-                                        @else
+            @csrf
+            @method('PATCH')
 
-                                            <a href="{{ route('reservations.show', $r) }}"
-                                               class="reservation-action-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold">
+            <p class="queue-return-heading">
+                Equipment condition
+            </p>
 
-                                                View details
+            @include('reservations._return-condition')
 
-                                                <svg class="h-4 w-4 shrink-0"
-                                                     viewBox="0 0 24 24"
-                                                     fill="none"
-                                                     stroke="currentColor"
-                                                     stroke-width="2"
-                                                     stroke-linecap="round"
-                                                     stroke-linejoin="round"
-                                                     aria-hidden="true">
+            <button type="submit"
+                    class="queue-return-submit">
 
-                                                    <path d="M5 12h14 M12 5l7 7-7 7"/>
+                Confirm return
 
-                                                </svg>
+            </button>
 
-                                            </a>
+        </form>
+
+    </details>
+
+    <a href="{{ route('reservations.show', $r) }}"
+       class="queue-view-booking">
+
+        View reservation details
+
+    </a>
+
 
                                         @endif
 
