@@ -6,19 +6,27 @@
 
 </label>
 
+
 <select id="return-condition-{{ $r->id }}"
         name="return_condition"
         class="return-field"
         aria-describedby="return-condition-help-{{ $r->id }}"
         onchange="this.form.elements.return_notes.required = this.value !== 'good'">
 
-    <option value="good">Good condition</option>
+    <option value="good" @selected(old('return_condition', 'good') === 'good')>
+        Good condition
+    </option>
 
-    <option value="damaged">Damage found</option>
+    <option value="damaged" @selected(old('return_condition') === 'damaged')>
+        Damage found
+    </option>
 
-    <option value="missing_parts">Parts missing</option>
+    <option value="missing_parts" @selected(old('return_condition') === 'missing_parts')>
+        Parts missing
+    </option>
 
 </select>
+
 
 <p id="return-condition-help-{{ $r->id }}"
    class="return-field-help">
@@ -41,7 +49,7 @@
           maxlength="2000"
           placeholder="Describe any issues..."
           aria-describedby="return-notes-help-{{ $r->id }}"
-          class="return-field"></textarea>
+          class="return-field">{{ old('return_notes') }}</textarea>
 
 <p id="return-notes-help-{{ $r->id }}"
    class="return-field-help">
