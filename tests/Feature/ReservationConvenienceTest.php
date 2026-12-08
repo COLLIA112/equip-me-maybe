@@ -137,9 +137,15 @@ class ReservationConvenienceTest extends TestCase
         $this->get(route('reservations.counter', ['code' => (string) $foreign->id]))->assertOk()->assertDontSee('Reservation #'.$foreign->id)->assertSee('No approved or checked-out reservation');
 
         $free = Equipment::factory()->create(['lab_id' => $item->lab_id, 'name' => 'Unbooked counter camera']);
-        $this->get(route('reservations.counter', ['code' => strtolower($free->qr_code)]))->assertOk()
-            ->assertSee($free->name)->assertSee('No approved or checked-out reservation for this equipment');
-        $this->get(route('reservations.counter', ['code' => $foreign->equipment->qr_code]))->assertOk()
+
+        $this->get(route('reservations.counter', ['code' => strtolower($free->qr_code)]))
+            ->assertOk()
+            ->assertSee($free->name)
+            ->assertSee('The equipment was identified, but no approved or')
+            ->assertSee('checked-out reservation was found in your lab.');
+
+        $this->get(route('reservations.counter', ['code' => $foreign->equipment->qr_code]))
+            ->assertOk()
             ->assertDontSee($foreign->equipment->serial_number);
     }
 
@@ -169,4 +175,20 @@ class ReservationConvenienceTest extends TestCase
         $this->patch(route('reservations.return', $reservation), ['return_condition' => 'good'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('equipment', ['id' => $item->id, 'status' => 'under_repair']);
     }
+
+    public function test_return_form_preserves_condition_after_notes_validation_error(): void
+{
+    [$manager, $item] = $this->fixture('lab_manager');
+    $reservation = Reservation::factory()->for($item)->checkedOut()->create();
+
+    $this->actingAs($manager)
+        ->patch(route('reservations.return', $reservation), [
+            'return_condition' => 'damaged',
+            'return_notes' => '',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasErrors('return_notes')
+        ->assertSessionHas('_old_input.return_condition', 'damaged')
+        ->assertSessionHas('_old_input.return_notes', '');
+}
 }
