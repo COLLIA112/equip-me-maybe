@@ -71,6 +71,10 @@ php artisan serve
 
 On PowerShell, replace the copy command with `Copy-Item .env.example .env`. Run `npm run dev` in a second terminal when editing the frontend. The application prevents lazy loading outside production to catch missing eager loads.
 
+## Timezone policy
+
+Reservation and laboratory scheduling inputs and displayed times use Philippine Time (`Asia/Manila`). Laravel's application timezone remains UTC; MySQL, MariaDB and PostgreSQL connections use UTC sessions, and schedule timestamps are persisted as UTC values. Local form values are converted to UTC before persistence, and UTC timestamps are converted to Philippine Time only for user-facing output. Existing stored reservation and closure values are not migrated or shifted. API timestamps and downloadable calendar events remain UTC.
+
 ## Demo accounts
 
 | Role | Demo email |

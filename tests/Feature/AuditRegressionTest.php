@@ -14,6 +14,7 @@ use App\Models\Reservation;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\AvailabilityNotifier;
+use App\Support\ScheduleTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -140,14 +141,15 @@ class AuditRegressionTest extends TestCase
             'starts_at' => now()->subHour(), 'ends_at' => now()->addHours(2),
         ]);
 
-        $ends = now()->addMinutes(30)->toDateTimeString();
+        $endsUtc = now()->addMinutes(30)->toDateTimeString();
+        $endsLocal = ScheduleTime::toLocal(now()->addMinutes(30))->toDateTimeString();
         $this->actingAs($manager)->get(route('lab-closures.index'))->assertOk()
             ->assertSee(route('lab-closures.update', $closure));
         $this->patch(route('lab-closures.update', $closure), [
             'lab_id' => $lab->id, 'reason' => 'Inspection finishing early',
-            'starts_at' => $closure->starts_at->format('Y-m-d\TH:i:s'), 'ends_at' => $ends,
+            'starts_at' => ScheduleTime::toLocal($closure->starts_at)->format('Y-m-d\TH:i:s'), 'ends_at' => $endsLocal,
         ])->assertSessionHasNoErrors();
-        $this->assertSame($ends, $closure->fresh()->ends_at->toDateTimeString());
+        $this->assertSame($endsUtc, $closure->fresh()->ends_at->toDateTimeString());
     }
 
     public function test_borrower_can_retry_a_future_rejected_or_cancelled_request_immediately(): void

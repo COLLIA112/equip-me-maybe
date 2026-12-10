@@ -13,6 +13,7 @@ use App\Services\ActivityRecorder;
 use App\Services\AvailabilityNotifier;
 use App\Services\NotificationDispatcher;
 use App\Services\ReservationService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -85,6 +86,19 @@ class NotificationsWishlistActivityTest extends TestCase
         $this->assertSame(0, $user->unreadNotifications()->count());
         $this->assertNull($foreign->fresh()->read_at);
         $this->get(route('notifications.index'))->assertOk()->assertSee('0 unread');
+    }
+
+    public function test_notification_timestamps_are_displayed_in_manila_time(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2030-07-14 00:00:00', 'UTC'));
+        $student = User::factory()->student()->create();
+        NotificationDispatcher::once($student, 'reservation-timezone', [
+            'title' => 'Reservation approved',
+            'message' => 'A reservation was approved.',
+        ]);
+
+        $this->actingAs($student)->get(route('notifications.index'))->assertOk()
+            ->assertSee('Jul 14, 2030 8:00 AM');
     }
 
     #[DataProvider('roles')]

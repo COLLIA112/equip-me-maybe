@@ -13,7 +13,7 @@ for (const form of document.querySelectorAll('form[data-reservation-dates]')) {
     const end = form.querySelector('[name="ends_at"]');
     const hint = form.querySelector('#reservation-conflict');
     const windows = JSON.parse(form.querySelector('[data-booked-windows]')?.textContent ?? '[]');
-    const timezone = form.dataset.reservationTimezone || 'UTC';
+    const timezone = form.dataset.reservationTimezone || 'Asia/Manila';
     let automaticEnd = '';
     let userEditedEnd = Boolean(end.value);
     const update = () => {

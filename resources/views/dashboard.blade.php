@@ -156,9 +156,9 @@
                         Today
                     </p>
 
-                    <time datetime="{{ now()->toDateString() }}"
+                    <time datetime="{{ \App\Support\ScheduleTime::localNow()->toDateString() }}"
                           class="text-sm font-bold text-slate-900">
-                        {{ now()->format('M d, Y') }}
+                        {{ \App\Support\ScheduleTime::localNow()->format('M d, Y') }}
                     </time>
 
                 </div>
@@ -631,7 +631,7 @@
                                         <p class="mt-1 text-xs text-slate-600">
 
                                             <time datetime="{{ $reservation->starts_at->toIso8601String() }}">
-                                                {{ $reservation->starts_at->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($reservation->starts_at)->format('M j, Y g:i A') }}
                                             </time>
 
                                         </p>
@@ -969,13 +969,13 @@
 
                                         <span class="text-xs font-bold uppercase">
 
-                                            {{ $reservation->starts_at->format('M') }}
+                                            {{ \App\Support\ScheduleTime::toLocal($reservation->starts_at)->format('M') }}
 
                                         </span>
 
                                         <span class="text-2xl font-bold">
 
-                                            {{ $reservation->starts_at->format('d') }}
+                                            {{ \App\Support\ScheduleTime::toLocal($reservation->starts_at)->format('d') }}
 
                                         </span>
 
@@ -995,7 +995,7 @@
                                             Scheduled for
 
                                             <time datetime="{{ $reservation->starts_at->toIso8601String() }}">
-                                                {{ $reservation->starts_at->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($reservation->starts_at)->format('M j, Y g:i A') }}
                                             </time>
 
                                         </p>
@@ -1104,7 +1104,7 @@
                                                 Return by
 
                                                 <time datetime="{{ $reservation->ends_at->toIso8601String() }}">
-                                                    {{ $reservation->ends_at->format('M j, Y g:i A') }}
+                                                    {{ \App\Support\ScheduleTime::toLocal($reservation->ends_at)->format('M j, Y g:i A') }}
                                                 </time>
 
                                             </p>

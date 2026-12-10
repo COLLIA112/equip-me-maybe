@@ -372,7 +372,7 @@
 
                         <time datetime="{{ $reservation->ends_at->toIso8601String() }}">
 
-                            {{ $reservation->ends_at->format('M j, Y g:i A') }}
+                            {{ \App\Support\ScheduleTime::toLocal($reservation->ends_at)->format('M j, Y g:i A') }}
 
                         </time>
 
@@ -400,12 +400,12 @@
                 @foreach ([
                     [
                         'label' => 'Start date and time',
-                        'date' => $reservation->starts_at,
+                        'date' => \App\Support\ScheduleTime::toLocal($reservation->starts_at),
                         'tone' => 'blue',
                     ],
                     [
                         'label' => 'Return deadline',
-                        'date' => $reservation->ends_at,
+                        'date' => \App\Support\ScheduleTime::toLocal($reservation->ends_at),
                         'tone' => 'amber',
                     ],
                 ] as $window)
@@ -1080,7 +1080,7 @@
 
                                             <time datetime="{{ $time->toIso8601String() }}">
 
-                                                {{ $time->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($time)->format('M j, Y g:i A') }}
 
                                             </time>
 
@@ -1179,7 +1179,7 @@
 
                                             <time datetime="{{ $endTime->toIso8601String() }}">
 
-                                                {{ $endTime->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($endTime)->format('M j, Y g:i A') }}
 
                                             </time>
 

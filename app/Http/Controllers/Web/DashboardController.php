@@ -12,6 +12,7 @@ use App\Models\Lab;
 use App\Models\MaintenanceLog;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\ScheduleTime;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -62,12 +63,14 @@ class DashboardController extends Controller
         }
 
         if ($user->hasRole(Role::LabManager)) {
+            [$todayStart, $tomorrowStart] = ScheduleTime::todayUtcBounds();
             $counts = Lab::whereKey($user->lab_id)->withCount([
                 'equipment',
                 'equipment as repair_count' => fn ($query) => $query->where('status', EquipmentStatus::UnderRepair),
                 'reservations as pending_count' => fn ($query) => $query->where('reservations.status', ReservationStatus::Pending),
                 'reservations as checked_out_count' => fn ($query) => $query->where('reservations.status', ReservationStatus::CheckedOut),
-                'reservations as due_today_count' => fn ($query) => $query->where('reservations.status', ReservationStatus::CheckedOut)->whereDate('ends_at', today()),
+                'reservations as due_today_count' => fn ($query) => $query->where('reservations.status', ReservationStatus::CheckedOut)
+                    ->where('reservations.ends_at', '>=', $todayStart)->where('reservations.ends_at', '<', $tomorrowStart),
                 'reservations as overdue_count' => fn ($query) => $query->where('reservations.status', ReservationStatus::CheckedOut)->where('ends_at', '<', now()),
             ])->first();
             $stats = [

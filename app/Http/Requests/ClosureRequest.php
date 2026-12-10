@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Role;
+use App\Support\ScheduleTime;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,9 +33,9 @@ class ClosureRequest extends FormRequest
                 : $query->where('department_id', $user->department_id)),
                 ...($started ? [Rule::in([$closure->lab_id])] : [])],
             'starts_at' => ['required', 'date', $started
-                ? 'date_equals:'.$closure->starts_at->toDateTimeString()
-                : 'after_or_equal:now'],
-            'ends_at' => ['required', 'date', 'after:starts_at', 'after_or_equal:now'],
+                ? 'date_equals:'.ScheduleTime::toLocal($closure->starts_at)->toDateTimeString()
+                : 'after_or_equal:'.ScheduleTime::localNow()->toDateTimeString()],
+            'ends_at' => ['required', 'date', 'after:starts_at', 'after_or_equal:'.ScheduleTime::localNow()->toDateTimeString()],
             'reason' => ['required', 'string', 'max:1000'],
         ];
     }

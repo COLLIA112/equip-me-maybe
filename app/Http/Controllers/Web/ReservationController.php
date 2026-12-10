@@ -10,18 +10,18 @@ use App\Http\Requests\RejectReservationRequest;
 use App\Http\Requests\ReservationBulkRequest;
 use App\Http\Requests\ReservationFilterRequest;
 use App\Http\Requests\ReturnReservationRequest;
+use App\Http\Requests\RevokeReservationRequest;
 use App\Http\Requests\StoreReservationRequest;
 use App\Models\Equipment;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\ReservationService;
 use App\Support\ReservationCalendar;
+use App\Support\ScheduleTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
-use App\Http\Requests\RevokeReservationRequest;
 
 class ReservationController extends Controller
 {
@@ -65,8 +65,8 @@ class ReservationController extends Controller
         $this->service->request(
             $request->user(),
             $equipment,
-            Carbon::parse($request->input('starts_at')),
-            Carbon::parse($request->input('ends_at')),
+            ScheduleTime::fromLocalInput($request->input('starts_at')),
+            ScheduleTime::fromLocalInput($request->input('ends_at')),
             $request->boolean('is_class_session'),
         );
 
@@ -109,7 +109,11 @@ class ReservationController extends Controller
                 fn ($query) => $query->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Approved, ReservationStatus::CheckedOut]))
             ->when($filters['q'] ?? null, fn ($query, $search) => $query->whereHas('user', fn ($borrower) => $borrower
                 ->where(fn ($match) => $match->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
-            ->when($filters['due_today'] ?? false, fn ($query) => $query->checkedOut()->whereDate('ends_at', today()))
+            ->when($filters['due_today'] ?? false, function ($query) {
+                [$todayStart, $tomorrowStart] = ScheduleTime::todayUtcBounds();
+
+                $query->checkedOut()->where('ends_at', '>=', $todayStart)->where('ends_at', '<', $tomorrowStart);
+            })
             ->when($filters['overdue'] ?? false, fn ($query) => $query->checkedOut()->where('ends_at', '<', now()));
         if (! isset($filters['sort'])) {
             $query->orderByRaw('CASE WHEN reservations.status = ? THEN 0 ELSE 1 END', [ReservationStatus::Pending->value]);
@@ -165,7 +169,7 @@ class ReservationController extends Controller
         abort_unless($reservation->canReserveAgain($request->user()), 403);
         $equipment = $reservation->equipment;
         $booked = $equipment->reservations()->blocking()->where('ends_at', '>', now())->orderBy('starts_at')->get(['starts_at', 'ends_at']);
-        $start = now()->addDay()->startOfHour();
+        $start = ScheduleTime::localNow()->addDay()->startOfHour();
         $duration = max(60, min(86400, $reservation->starts_at->diffInSeconds($reservation->ends_at)));
         $prefill = ['starts_at' => $start->format('Y-m-d\TH:i'), 'ends_at' => $start->copy()->addSeconds($duration)->format('Y-m-d\TH:i')];
 

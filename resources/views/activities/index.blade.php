@@ -7,7 +7,7 @@
             <li>
                 <x-card>
                     <p class="font-semibold">{{ ucfirst(str_replace(['.', '_'], ' ', $activity->event)) }}</p>
-                    <p class="text-sm">{{ $activity->actor?->name ?? 'System' }} · {{ $activity->created_at->format('M j, Y g:i A') }}</p>
+                    <p class="text-sm">{{ $activity->actor?->name ?? 'System' }} · {{ \App\Support\ScheduleTime::toLocal($activity->created_at)->format('M j, Y g:i A') }}</p>
                     @if ($activity->reservation_id)
                         <a class="text-sm text-blue-700 underline" href="{{ route('reservations.show', $activity->reservation_id) }}">Reservation #{{ $activity->reservation_id }}</a>
                     @elseif ($activity->equipment)
@@ -16,7 +16,7 @@
                     @if ($activity->details)
                         <dl class="mt-2 text-sm">
                             @foreach ($activity->details as $key => $value)
-                                <div><dt class="inline font-semibold">{{ ucfirst(str_replace('_', ' ', $key)) }}:</dt> <dd class="inline break-words">{{ is_scalar($value) ? $value : json_encode($value) }}</dd></div>
+                                <div><dt class="inline font-semibold">{{ ucfirst(str_replace('_', ' ', $key)) }}:</dt> <dd class="inline break-words">{{ in_array($key, ['starts_at', 'ends_at'], true) ? \App\Support\ScheduleTime::toLocal((string) $value)->format('M j, Y g:i A') : (is_scalar($value) ? $value : json_encode($value)) }}</dd></div>
                             @endforeach
                         </dl>
                     @endif

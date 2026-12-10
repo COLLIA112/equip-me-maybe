@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EquipmentStatus;
 use App\Enums\ReservationStatus;
+use App\Support\ScheduleTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -152,21 +153,21 @@ class Equipment extends Model
         }
         if ($this->getAttribute('closure_until')) {
             return [
-                'label' => 'Lab closed until '.Carbon::parse($this->getAttribute('closure_until'))->format('M j, Y g:i A'),
+                'label' => 'Lab closed until '.ScheduleTime::toLocal($this->getAttribute('closure_until'))->format('M j, Y g:i A'),
                 'classes' => 'bg-orange-100 text-orange-900',
                 'available' => false,
             ];
         }
         if ($this->getAttribute('checked_out_until') && Carbon::parse($this->getAttribute('checked_out_until'))->isPast()) {
             return [
-                'label' => 'Checked out; overdue since '.Carbon::parse($this->getAttribute('checked_out_until'))->format('M j, Y g:i A'),
+                'label' => 'Checked out; overdue since '.ScheduleTime::toLocal($this->getAttribute('checked_out_until'))->format('M j, Y g:i A'),
                 'classes' => 'bg-orange-100 text-orange-900',
                 'available' => false,
             ];
         }
         if ($this->getAttribute('booked_until') || $this->getAttribute('checked_out_until')) {
             return [
-                'label' => 'Booked until '.Carbon::parse($this->getAttribute('booked_until') ?? $this->getAttribute('checked_out_until'))->format('M j, Y g:i A'),
+                'label' => 'Booked until '.ScheduleTime::toLocal($this->getAttribute('booked_until') ?? $this->getAttribute('checked_out_until'))->format('M j, Y g:i A'),
                 'classes' => 'bg-orange-100 text-orange-900',
                 'available' => false,
             ];

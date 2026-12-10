@@ -55,10 +55,10 @@ class BorrowerCatalogExtrasTest extends TestCase
 
             return;
         }
-        $catalog->assertOk()->assertSee('Booked until Dec 2, 2026 12:00 PM');
+        $catalog->assertOk()->assertSee('Booked until Dec 2, 2026 8:00 PM');
         $details->assertOk()->assertSee('Weekly booking calendar')->assertSee('Week of November 30, 2026')
             ->assertSee('Previous week')->assertSee('Next week')->assertDontSee($booking->user->name)
-            ->assertSee('Dec 2, 2026 9:00 AM')->assertSee('Dec 2, 2026 12:00 PM');
+            ->assertSee('Dec 2, 2026 5:00 PM')->assertSee('Dec 2, 2026 8:00 PM');
         if ($borrower) {
             $catalog->assertSee('Save to wishlist')->assertSee('My wishlist');
             $details->assertSee('Save to wishlist');
@@ -76,7 +76,7 @@ class BorrowerCatalogExtrasTest extends TestCase
         Reservation::factory()->for($item)->create(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
         $this->assertSame('Free now', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
         $active = Reservation::factory()->for($item)->checkedOut()->create(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
-        $this->assertSame('Booked until Dec 2, 2026 11:00 AM', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
+        $this->assertSame('Booked until Dec 2, 2026 7:00 PM', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
         $log = MaintenanceLog::factory()->for($item)->unresolved()->create();
         $this->assertSame('Under repair', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
     }
@@ -86,16 +86,16 @@ class BorrowerCatalogExtrasTest extends TestCase
         $this->travelTo(now()->setDate(2026, 12, 2)->setTime(10, 0));
         $item = Equipment::factory()->create();
         $checkout = Reservation::factory()->for($item)->checkedOut()->create(['starts_at' => now()->subHours(3), 'ends_at' => now()->subHour()]);
-        $this->assertSame('Checked out; overdue since Dec 2, 2026 9:00 AM', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
+        $this->assertSame('Checked out; overdue since Dec 2, 2026 5:00 PM', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
         $closure = LabClosure::create(['lab_id' => $item->lab_id, 'starts_at' => now()->subHour(), 'ends_at' => now()->addHours(3), 'reason' => 'Safety inspection', 'created_by' => User::factory()->create()->id]);
-        $this->assertSame('Lab closed until Dec 2, 2026 1:00 PM', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
+        $this->assertSame('Lab closed until Dec 2, 2026 9:00 PM', Equipment::withAvailability()->findOrFail($item->id)->availabilityGlance()['label']);
     }
 
     public function test_calendar_ignores_invalid_week_and_has_full_cross_day_dates(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 2)->setTime(10, 0));
         $item = Equipment::factory()->create();
-        Reservation::factory()->for($item)->approved()->create(['starts_at' => '2026-12-02 23:00:00', 'ends_at' => '2026-12-03 01:00:00']);
+        Reservation::factory()->for($item)->approved()->create(['starts_at' => '2026-12-02 15:00:00', 'ends_at' => '2026-12-02 17:00:00']);
         $this->actingAs(User::factory()->student()->create());
         foreach ([['bad'], '2026-02-30', 'not-a-date', '9999-12-30'] as $week) {
             $this->get(route('equipment.show', [$item, 'week' => $week]))->assertOk()

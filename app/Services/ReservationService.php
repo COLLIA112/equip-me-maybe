@@ -12,6 +12,7 @@ use App\Models\LabClosure;
 use App\Models\MaintenanceLog;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\ScheduleTime;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -337,7 +338,7 @@ class ReservationService
         $closure = LabClosure::query()->where('lab_id', $equipment->lab_id)
             ->where('starts_at', '<', $end)->where('ends_at', '>', $start)->orderBy('starts_at')->lockForUpdate()->first();
         if ($closure) {
-            throw ValidationException::withMessages(['starts_at' => 'This lab is unavailable from '.$closure->starts_at->format('M j, Y g:i A').' to '.$closure->ends_at->format('M j, Y g:i A').': '.$closure->reason]);
+            throw ValidationException::withMessages(['starts_at' => 'This lab is unavailable from '.ScheduleTime::toLocal($closure->starts_at)->format('M j, Y g:i A').' to '.ScheduleTime::toLocal($closure->ends_at)->format('M j, Y g:i A').': '.$closure->reason]);
         }
     }
 
@@ -356,8 +357,8 @@ class ReservationService
             throw ValidationException::withMessages([
                 'starts_at' => sprintf(
                     'This item is already booked from %s to %s.',
-                    $conflict->starts_at->format('M j, Y g:i A'),
-                    $conflict->ends_at->format('M j, Y g:i A'),
+                    ScheduleTime::toLocal($conflict->starts_at)->format('M j, Y g:i A'),
+                    ScheduleTime::toLocal($conflict->ends_at)->format('M j, Y g:i A'),
                 ),
             ]);
         }

@@ -14,6 +14,7 @@ use App\Models\Equipment;
 use App\Models\Lab;
 use App\Models\Tag;
 use App\Services\ActivityRecorder;
+use App\Support\ScheduleTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -185,10 +186,13 @@ class EquipmentController extends Controller
 
         $equipment = Equipment::query()->withAvailability()
             ->with(['lab.department', 'tags', 'documents'])->findOrFail($equipment->id);
-        $week = Carbon::parse($request->input('week', now()->toDateString()))->startOfWeek(Carbon::MONDAY);
+        $week = Carbon::parse($request->input('week', ScheduleTime::localNow()->toDateString()), ScheduleTime::timezone())
+            ->startOfWeek(Carbon::MONDAY);
+        $weekStartUtc = $week->copy()->utc();
+        $weekEndUtc = $week->copy()->addWeek()->utc();
         $weekBookings = $equipment->reservations()->blocking()
-            ->where('starts_at', '<', $week->copy()->addWeek())
-            ->where('ends_at', '>', $week)->orderBy('starts_at')
+            ->where('starts_at', '<', $weekEndUtc)
+            ->where('ends_at', '>', $weekStartUtc)->orderBy('starts_at')
             ->get(['id', 'starts_at', 'ends_at', 'status']);
 
         // Free slot picker: upcoming booked windows only (no borrower names).

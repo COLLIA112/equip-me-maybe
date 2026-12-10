@@ -482,7 +482,7 @@
 
                                                 <time datetime="{{ $notification->created_at->toIso8601String() }}">
 
-                                                    {{ $notification->created_at->format('M j, Y g:i A') }}
+                                                    {{ \App\Support\ScheduleTime::toLocal($notification->created_at)->format('M j, Y g:i A') }}
 
                                                 </time>
 

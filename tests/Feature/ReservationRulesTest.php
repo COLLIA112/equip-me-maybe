@@ -7,6 +7,7 @@ use App\Models\Equipment;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\ReservationService;
+use App\Support\ScheduleTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -46,11 +47,11 @@ class ReservationRulesTest extends TestCase
         ]);
 
         // One minute of overlap: rejected, and the message names the conflicting window.
-        $this->book($student, $item, $day->copy()->setTime(12, 59)->toDateTimeString(), $day->copy()->setTime(15, 0)->toDateTimeString())
+        $this->book($student, $item, ScheduleTime::toLocal($day->copy()->setTime(12, 59))->toDateTimeString(), ScheduleTime::toLocal($day->copy()->setTime(15, 0))->toDateTimeString())
             ->assertSessionHasErrors('starts_at');
 
         // Starts exactly when the other one ends: allowed.
-        $this->book($student, $item, $day->copy()->setTime(13, 0)->toDateTimeString(), $day->copy()->setTime(15, 0)->toDateTimeString())
+        $this->book($student, $item, ScheduleTime::toLocal($day->copy()->setTime(13, 0))->toDateTimeString(), ScheduleTime::toLocal($day->copy()->setTime(15, 0))->toDateTimeString())
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseCount('reservations', 2);

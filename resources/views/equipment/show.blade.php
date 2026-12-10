@@ -439,11 +439,11 @@
                                          aria-hidden="true">
 
                                         <span class="text-xs font-bold uppercase">
-                                            {{ $b->starts_at->format('M') }}
+                                            {{ \App\Support\ScheduleTime::toLocal($b->starts_at)->format('M') }}
                                         </span>
 
                                         <span class="text-2xl font-bold">
-                                            {{ $b->starts_at->format('d') }}
+                                            {{ \App\Support\ScheduleTime::toLocal($b->starts_at)->format('d') }}
                                         </span>
 
                                     </div>
@@ -457,7 +457,7 @@
                                         <p class="mt-1 text-sm font-semibold text-slate-950">
 
                                             <time datetime="{{ $b->starts_at->toIso8601String() }}">
-                                                {{ $b->starts_at->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($b->starts_at)->format('M j, Y g:i A') }}
                                             </time>
 
                                         </p>
@@ -471,7 +471,7 @@
                                         <p class="mt-1 text-sm font-semibold text-slate-950">
 
                                             <time datetime="{{ $b->ends_at->toIso8601String() }}">
-                                                {{ $b->ends_at->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($b->ends_at)->format('M j, Y g:i A') }}
                                             </time>
 
                                         </p>

@@ -10,6 +10,8 @@ use App\Models\Equipment;
 use App\Models\Lab;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\ScheduleTime;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -81,32 +83,32 @@ class ReservationQualityOfLifeTest extends TestCase
         $this->travelTo(now()->setTime(12, 0));
         [$manager, $item] = $this->fixture('lab_manager');
         $borrower = User::factory()->student()->create(['name' => 'Daily Search', 'email' => 'daily-search@example.test']);
-        $today = today();
+        [$todayStart, $tomorrowStart] = ScheduleTime::todayUtcBounds();
 
         $atStart = Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
-            'starts_at' => $today->copy()->subDay(),
-            'ends_at' => $today->copy()->startOfDay(),
+            'starts_at' => $todayStart->copy()->subDay(),
+            'ends_at' => $todayStart,
         ]);
         $atEnd = Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
-            'starts_at' => $today->copy()->startOfDay(),
-            'ends_at' => $today->copy()->endOfDay(),
+            'starts_at' => $todayStart,
+            'ends_at' => $tomorrowStart->copy()->subSecond(),
         ]);
         Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
-            'starts_at' => $today->copy()->subDays(2),
-            'ends_at' => $today->copy()->subDay()->endOfDay(),
+            'starts_at' => $todayStart->copy()->subDays(2),
+            'ends_at' => $todayStart->copy()->subSecond(),
         ]);
         Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
-            'starts_at' => $today->copy()->addDay(),
-            'ends_at' => $today->copy()->addDay()->startOfDay(),
+            'starts_at' => $tomorrowStart,
+            'ends_at' => $tomorrowStart->copy()->addDay(),
         ]);
         Reservation::factory()->for($item)->for($borrower, 'user')->create([
-            'starts_at' => $today->copy()->startOfDay(),
-            'ends_at' => $today->copy()->endOfDay(),
+            'starts_at' => $todayStart,
+            'ends_at' => $tomorrowStart->copy()->subSecond(),
         ]);
         $foreignItem = Equipment::factory()->create();
         Reservation::factory()->for($foreignItem)->for($borrower, 'user')->checkedOut()->create([
-            'starts_at' => $today->copy()->subDay(),
-            'ends_at' => $today->copy()->endOfDay(),
+            'starts_at' => $todayStart->copy()->subDay(),
+            'ends_at' => $tomorrowStart->copy()->subSecond(),
         ]);
 
         $this->actingAs($manager)
@@ -125,6 +127,41 @@ class ReservationQualityOfLifeTest extends TestCase
                 && ! isset($filters['status']) && ! isset($filters['overdue'])
                 && $filters['q'] === 'daily-search' && $filters['sort'] === 'ends_at')
             ->assertSee('Checked out, ends today');
+    }
+
+    public function test_due_today_uses_philippine_day_boundaries_for_dashboard_and_queue(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2030-01-05 15:59:59', 'UTC'));
+        [$manager, $item] = $this->fixture('lab_manager');
+        $borrower = User::factory()->student()->create();
+
+        $atStart = Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => '2030-01-04 15:00:00',
+            'ends_at' => '2030-01-04 16:00:00',
+        ]);
+        $atEnd = Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => '2030-01-05 14:00:00',
+            'ends_at' => '2030-01-05 15:59:59',
+        ]);
+        Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => '2030-01-04 14:00:00',
+            'ends_at' => '2030-01-04 15:59:59',
+        ]);
+        Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => '2030-01-05 15:00:00',
+            'ends_at' => '2030-01-05 16:00:00',
+        ]);
+        $foreignItem = Equipment::factory()->create();
+        Reservation::factory()->for($foreignItem)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => '2030-01-05 14:00:00',
+            'ends_at' => '2030-01-05 15:59:59',
+        ]);
+
+        $this->actingAs($manager)->get(route('dashboard'))->assertOk()
+            ->assertViewHas('stats', fn ($stats) => $stats['Due today'] === 2 && $stats['Overdue returns'] === 2);
+        $this->get(route('reservations.queue', ['due_today' => 1]))->assertOk()
+            ->assertViewHas('reservations', fn ($rows) => $rows->total() === 2
+                && $rows->getCollection()->pluck('id')->all() === [$atStart->id, $atEnd->id]);
     }
 
     public function test_queue_summary_counts_are_lab_wide_and_independent_of_the_current_page(): void
@@ -273,7 +310,11 @@ class ReservationQualityOfLifeTest extends TestCase
         $faculty = User::factory()->faculty()->create();
         $window = ['starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()];
         $pending = Reservation::factory()->for($item)->for($student, 'user')->create($window);
-        $this->actingAs($faculty)->post(route('reservations.store', $item), $window + ['is_class_session' => 1])->assertSessionHasNoErrors();
+        $localWindow = [
+            'starts_at' => ScheduleTime::toLocal($window['starts_at'])->toDateTimeString(),
+            'ends_at' => ScheduleTime::toLocal($window['ends_at'])->toDateTimeString(),
+        ];
+        $this->actingAs($faculty)->post(route('reservations.store', $item), $localWindow + ['is_class_session' => 1])->assertSessionHasNoErrors();
         $pending->refresh();
         $this->assertNotEmpty($pending->rejection_reason);
         $this->actingAs($student)->get(route('reservations.show', $pending))->assertOk()->assertSee('faculty class session');

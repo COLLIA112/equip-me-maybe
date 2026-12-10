@@ -969,13 +969,13 @@
 
                                             <span class="text-xs font-bold uppercase">
 
-                                                {{ $r->starts_at->format('M') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($r->starts_at)->format('M') }}
 
                                             </span>
 
                                             <span class="text-xl font-bold">
 
-                                                {{ $r->starts_at->format('d') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($r->starts_at)->format('d') }}
 
                                             </span>
 
@@ -992,7 +992,7 @@
                                             <time datetime="{{ $r->starts_at->toIso8601String() }}"
                                                   class="block text-sm">
 
-                                                {{ $r->starts_at->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($r->starts_at)->format('M j, Y g:i A') }}
 
                                             </time>
 
@@ -1005,7 +1005,7 @@
                                             <time datetime="{{ $r->ends_at->toIso8601String() }}"
                                                   class="block text-sm">
 
-                                                {{ $r->ends_at->format('M j, Y g:i A') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($r->ends_at)->format('M j, Y g:i A') }}
 
                                             </time>
 

@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\Lab;
 use App\Models\LabClosure;
 use App\Models\Reservation;
+use App\Support\ScheduleTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -32,8 +33,9 @@ class LabClosureController extends Controller
     {
         DB::transaction(function () use ($request) {
             $lab = Lab::whereKey($request->validated('lab_id'))->lockForUpdate()->firstOrFail();
-            $this->assertNoApprovedBookings($lab, $request->validated());
-            $closure = LabClosure::create($request->validated() + ['created_by' => $request->user()->id]);
+            $data = $this->toUtc($request->validated());
+            $this->assertNoApprovedBookings($lab, $data);
+            $closure = LabClosure::create($data + ['created_by' => $request->user()->id]);
             $this->recordChange('lab-closure.created', $request, $lab, $closure);
         });
 
@@ -45,12 +47,21 @@ class LabClosureController extends Controller
         DB::transaction(function () use ($request, $labClosure) {
             Lab::whereIn('id', [$labClosure->lab_id, $request->validated('lab_id')])->orderBy('id')->lockForUpdate()->get();
             $lab = Lab::findOrFail($request->validated('lab_id'));
-            $this->assertNoApprovedBookings($lab, $request->validated());
-            $labClosure->update($request->validated());
+            $data = $this->toUtc($request->validated());
+            $this->assertNoApprovedBookings($lab, $data);
+            $labClosure->update($data);
             $this->recordChange('lab-closure.updated', $request, $lab, $labClosure);
         });
 
         return back()->with('status', 'Laboratory closure updated.');
+    }
+
+    private function toUtc(array $data): array
+    {
+        $data['starts_at'] = ScheduleTime::fromLocalInput($data['starts_at']);
+        $data['ends_at'] = ScheduleTime::fromLocalInput($data['ends_at']);
+
+        return $data;
     }
 
     private function assertNoApprovedBookings(Lab $lab, array $data): void

@@ -261,7 +261,7 @@
                           action="{{ route('reservations.store', $equipment) }}"
                           class="space-y-6"
                           data-reservation-dates
-                          data-reservation-timezone="{{ config('app.timezone') }}">
+                          data-reservation-timezone="{{ config('app.display_timezone') }}">
 
                         @csrf
 
@@ -308,7 +308,7 @@
                                    id="starts_at"
                                    name="starts_at"
                                    value="{{ old('starts_at', $prefill['starts_at'] ?? '') }}"
-                                   min="{{ now()->addMinute()->startOfMinute()->format('Y-m-d\TH:i') }}"
+                                   min="{{ \App\Support\ScheduleTime::localNow()->addMinute()->startOfMinute()->format('Y-m-d\TH:i') }}"
                                    aria-describedby="reservation-date-help reservation-conflict @error('starts_at') starts_at-error @enderror"
                                    @error('starts_at') aria-invalid="true" @enderror
                                    required
@@ -371,7 +371,7 @@
                                    id="ends_at"
                                    name="ends_at"
                                    value="{{ old('ends_at', $prefill['ends_at'] ?? '') }}"
-                                   min="{{ now()->addMinute()->startOfMinute()->format('Y-m-d\TH:i') }}"
+                                   min="{{ \App\Support\ScheduleTime::localNow()->addMinute()->startOfMinute()->format('Y-m-d\TH:i') }}"
                                    aria-describedby="reservation-date-help reservation-conflict @error('ends_at') ends_at-error @enderror"
                                    @error('ends_at') aria-invalid="true" @enderror
                                    required
@@ -422,7 +422,7 @@
                                     <p id="reservation-date-help"
                                        class="mt-1 text-sm leading-relaxed text-slate-700">
 
-                                        Times are shown in {{ config('app.timezone') }}.
+                                        Times are shown in {{ config('app.display_timezone') }}.
                                         End defaults to one hour after start.
                                         Reservation times are checked again when you submit.
 
@@ -444,11 +444,11 @@
 
                         @php
                             $bookingWindows = $booked->map(fn ($booking) => [
-                                'start' => $booking->starts_at->format('Y-m-d\TH:i'),
-                                'end' => $booking->ends_at->format('Y-m-d\TH:i'),
-                                'label' => $booking->starts_at->format('M j, Y g:i A')
+                                'start' => \App\Support\ScheduleTime::toLocal($booking->starts_at)->format('Y-m-d\TH:i'),
+                                'end' => \App\Support\ScheduleTime::toLocal($booking->ends_at)->format('Y-m-d\TH:i'),
+                                'label' => \App\Support\ScheduleTime::toLocal($booking->starts_at)->format('M j, Y g:i A')
                                     .' to '.
-                                    $booking->ends_at->format('M j, Y g:i A')
+                                    \App\Support\ScheduleTime::toLocal($booking->ends_at)->format('M j, Y g:i A')
                             ])->values();
                         @endphp
 
@@ -813,13 +813,13 @@
 
                                             <span class="text-xs font-bold uppercase">
 
-                                                {{ $b->starts_at->format('M') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($b->starts_at)->format('M') }}
 
                                             </span>
 
                                             <span class="text-2xl font-bold">
 
-                                                {{ $b->starts_at->format('d') }}
+                                                {{ \App\Support\ScheduleTime::toLocal($b->starts_at)->format('d') }}
 
                                             </span>
 
@@ -837,7 +837,7 @@
 
                                                 <time datetime="{{ $b->starts_at->toIso8601String() }}">
 
-                                                    {{ $b->starts_at->format('M j, Y g:i A') }}
+                                                    {{ \App\Support\ScheduleTime::toLocal($b->starts_at)->format('M j, Y g:i A') }}
 
                                                 </time>
 
@@ -855,7 +855,7 @@
 
                                                 <time datetime="{{ $b->ends_at->toIso8601String() }}">
 
-                                                    {{ $b->ends_at->format('M j, Y g:i A') }}
+                                                    {{ \App\Support\ScheduleTime::toLocal($b->ends_at)->format('M j, Y g:i A') }}
 
                                                 </time>
 

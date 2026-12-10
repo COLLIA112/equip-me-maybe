@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Models\Equipment;
 use App\Models\Lab;
 use App\Models\LabClosure;
+use App\Models\Reservation;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -73,6 +76,48 @@ class LabClosureManagementTest extends TestCase
         $this->assertDatabaseCount('lab_closures', 0);
         $this->actingAs(User::factory()->departmentHead($own->department)->create())->post(route('lab-closures.store'), $this->payload($other))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('lab_closures', ['lab_id' => $other->id]);
+    }
+
+    public function test_manila_closure_input_is_saved_as_utc_and_edit_fields_show_manila_time(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2031-04-03 00:00:00', 'UTC'));
+        $lab = Lab::factory()->create();
+        $manager = User::factory()->labManager($lab)->create();
+        $this->actingAs($manager)->post(route('lab-closures.store'), [
+            'lab_id' => $lab->id,
+            'starts_at' => '2031-04-04T09:30',
+            'ends_at' => '2031-04-04T10:30',
+            'reason' => 'Manila-time inspection',
+        ])->assertSessionHasNoErrors();
+
+        $closure = LabClosure::sole();
+        $this->assertSame('2031-04-04 01:30:00', $closure->starts_at->toDateTimeString());
+        $this->assertSame('2031-04-04 02:30:00', $closure->ends_at->toDateTimeString());
+        $this->get(route('lab-closures.index'))->assertOk()
+            ->assertSee('Apr 4, 2031 9:30 AM')
+            ->assertSee('value="2031-04-04T09:30:00"', false)
+            ->assertSee('value="2031-04-04T10:30"', false);
+    }
+
+    public function test_closure_overlap_is_checked_against_utc_booking_instants(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2031-04-03 00:00:00', 'UTC'));
+        $lab = Lab::factory()->create();
+        $item = Equipment::factory()->for($lab)->create();
+        $manager = User::factory()->labManager($lab)->create();
+        Reservation::factory()->for($item)->approved()->create([
+            'starts_at' => '2031-04-04 01:30:00',
+            'ends_at' => '2031-04-04 02:30:00',
+        ]);
+
+        $this->actingAs($manager)->post(route('lab-closures.store'), [
+            'lab_id' => $lab->id,
+            'starts_at' => '2031-04-04T09:15',
+            'ends_at' => '2031-04-04T10:00',
+            'reason' => 'Overlapping local-time closure',
+        ])->assertSessionHasErrors('starts_at');
+
+        $this->assertDatabaseCount('lab_closures', 0);
     }
 
     public function test_closure_rejects_invalid_dates_missing_reason_and_invalid_lab(): void

@@ -11,6 +11,7 @@ use App\Models\Lab;
 use App\Models\MaintenanceLog;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\ScheduleTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -146,6 +147,10 @@ class SystemCompletionTest extends TestCase
             'starts_at' => $start->toDateTimeString(),
             'ends_at' => $end->toDateTimeString(),
         ];
+        $localWindow = [
+            'starts_at' => ScheduleTime::toLocal($start)->toDateTimeString(),
+            'ends_at' => ScheduleTime::toLocal($end)->toDateTimeString(),
+        ];
 
         $studentPending = Reservation::factory()->for($item)->for($student, 'user')->create($window);
 
@@ -158,18 +163,18 @@ class SystemCompletionTest extends TestCase
         ]);
 
         $this->actingAs($student)
-            ->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+            ->post(route('reservations.store', $item), $localWindow + ['is_class_session' => 1])
             ->assertSessionHasErrors('is_class_session');
 
         $this->actingAs($faculty)
-            ->post(route('reservations.store', $item), $window)
+            ->post(route('reservations.store', $item), $localWindow)
             ->assertSessionHasNoErrors();
 
         $this->assertSame(ReservationStatus::Pending, $studentPending->fresh()->status);
 
         // A different faculty member submits the priority class-session request.
         $this->actingAs($priorityFaculty)
-            ->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+            ->post(route('reservations.store', $item), $localWindow + ['is_class_session' => 1])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(ReservationStatus::Rejected, $studentPending->fresh()->status);
@@ -192,6 +197,10 @@ class SystemCompletionTest extends TestCase
             'starts_at' => $start->toDateTimeString(),
             'ends_at' => $start->copy()->addHours(2)->toDateTimeString(),
         ];
+        $localWindow = [
+            'starts_at' => ScheduleTime::toLocal($start)->toDateTimeString(),
+            'ends_at' => ScheduleTime::toLocal($start->copy()->addHours(2))->toDateTimeString(),
+        ];
 
         foreach (ReservationStatus::blocking() as $status) {
             $item = Equipment::factory()->create();
@@ -199,7 +208,7 @@ class SystemCompletionTest extends TestCase
             $studentPending = Reservation::factory()->for($item)->create($window);
 
             $this->actingAs($faculty)
-                ->post(route('reservations.store', $item), $window + ['is_class_session' => 1])
+                ->post(route('reservations.store', $item), $localWindow + ['is_class_session' => 1])
                 ->assertSessionHasErrors('starts_at');
 
             $this->assertSame($status, $blocker->fresh()->status);
