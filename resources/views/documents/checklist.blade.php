@@ -16,16 +16,32 @@
                     <p class="text-sm text-slate-500">For <a href="{{ route('equipment.show', $doc->equipment) }}" class="text-blue-700 underline">{{ $doc->equipment->name }}</a></p>
                 </div>
                 <div class="flex items-center gap-3 text-sm">
-                    <a href="{{ route('documents.download', $doc) }}" class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Download</a>
+                    <a href="{{ route('documents.download', $doc) }}"
+                       data-document-download
+                       data-filename="{{ $doc->original_name }}"
+                       @unless ($pivot?->acknowledged_at) aria-describedby="document-download-status-{{ $doc->id }}" @endunless
+                       class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Download</a>
                     @if ($pivot?->acknowledged_at)
                         <span class="rounded-full bg-green-100 px-3 py-1 text-green-800">Acknowledged</span>
                     @else
                         <form method="POST" action="{{ route('documents.acknowledge', $doc) }}">
                             @csrf
-                            <button @disabled(! $pivot?->downloaded_at) class="rounded-md bg-blue-600 px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-40">I have read this</button>
+                            <button data-document-acknowledge
+                                    @disabled(! $pivot?->downloaded_at)
+                                    class="rounded-md bg-blue-600 px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-40">I have read this</button>
                         </form>
                     @endif
                 </div>
+                @unless ($pivot?->acknowledged_at)
+                    <p id="document-download-status-{{ $doc->id }}"
+                       data-document-download-status
+                       role="status"
+                       aria-live="polite"
+                       class="basis-full text-sm text-slate-600"></p>
+                @endunless
+                <noscript>
+                    <p class="basis-full text-sm text-slate-600">Refresh this checklist after downloading to enable acknowledgement.</p>
+                </noscript>
             </x-card>
         @empty
             <x-empty-state>{{ count($filters) ? 'No documents match your filters for your open reservations. Clear the filters to view your required checklist.' : 'No required documents for your open reservations.' }}</x-empty-state>

@@ -316,30 +316,42 @@ try {
                 .locator('..')
                 .locator('..');
 
+            const acknowledgement = card.getByRole('button', {
+                name: 'I have read this'
+            });
+            const download = card.getByRole('link', {
+                name: 'Download',
+                exact: true
+            });
+            const downloadUrl = await download.getAttribute('href');
+
+            await s.route(downloadUrl, route => route.abort());
+            await download.click();
+            await card.getByText('Download failed.', {
+                exact: false
+            }).waitFor();
+
+            assert(
+                await acknowledgement.isDisabled(),
+                'acknowledgement enabled after a failed download'
+            );
+
+            await s.unroute(downloadUrl);
+
             await Promise.all([
                 s.waitForEvent('download'),
-
-                card.getByRole('link', {
-                    name: 'Download',
-                    exact: true
-                }).click()
+                download.click()
             ]);
 
-            await s.reload();
-
-            const updated = s.getByText(
-                'QA Required Safety',
-                { exact: true }
-            )
-                .locator('..')
-                .locator('..');
+            assert(
+                await acknowledgement.isEnabled(),
+                'acknowledgement did not enable after the successful download'
+            );
 
             await Promise.all([
                 s.waitForNavigation(),
 
-                updated.getByRole('button', {
-                    name: 'I have read this'
-                }).click()
+                acknowledgement.click()
             ]);
 
             assert(

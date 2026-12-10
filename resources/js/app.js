@@ -4,6 +4,7 @@ import './qol';
 import './reservation-dates';
 import './shell';
 import './counter-scanner';
+import './document-downloads';
 
 import Alpine from 'alpinejs';
 
