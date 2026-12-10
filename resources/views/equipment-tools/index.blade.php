@@ -1,14 +1,6 @@
 <x-app-layout>
-    <x-slot name="header"><h1 class="page-title">Equipment tools</h1></x-slot>
-    <x-card>
-        <h2 class="text-lg font-semibold">Export and print</h2>
-        <p class="mt-2 text-sm text-slate-600">Downloads include only equipment you manage. Spreadsheet formula cells are escaped in CSV exports.</p>
-        <div class="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
-            <a class="underline" href="{{ route('equipment.tools.export', request()->only('lab_id')) }}">Export equipment CSV</a>
-            <a class="underline" href="{{ route('equipment.tools.labels', request()->only('lab_id')) }}">Choose QR labels to print</a>
-            <a class="underline" href="{{ route('equipment.tools.template') }}">Download import template</a>
-        </div>
-    </x-card>
+    <x-slot name="header"><h1 class="page-title">Import and clone equipment</h1></x-slot>
+    <a class="text-sm font-semibold text-blue-700 underline" href="{{ route('equipment.index') }}">Back to equipment catalog</a>
     @if (auth()->user()->hasRole(\App\Enums\Role::LabManager))
         <x-card class="mt-5">
             <h2 class="text-lg font-semibold">Import equipment into your laboratory</h2>

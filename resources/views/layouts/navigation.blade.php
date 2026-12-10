@@ -74,14 +74,6 @@
             'tags.*'
         ];
 
-        if (Route::has('equipment.tools.index')) {
-            $links[] = [
-                'Equipment tools',
-                route('equipment.tools.index'),
-                'equipment.tools.*'
-            ];
-        }
-
         if (Route::has('lab-closures.index')) {
             $links[] = [
                 'Lab closures',

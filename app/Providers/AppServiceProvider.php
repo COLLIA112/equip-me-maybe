@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,6 +18,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Enforce the same password policy for registration, changes and resets.
+        Password::defaults(fn () => Password::min(8)->mixedCase()->numbers());
+
         // Catch N+1 problems while developing.
         Model::preventLazyLoading(! $this->app->isProduction());
 

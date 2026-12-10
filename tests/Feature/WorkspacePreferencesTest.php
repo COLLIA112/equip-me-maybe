@@ -29,23 +29,41 @@ class WorkspacePreferencesTest extends TestCase
     }
 
     #[DataProvider('roles')]
-    public function test_preferences_are_persisted_for_each_web_role_and_auditors_are_denied(Role $role): void
-    {
-        $user = $this->viewer($role);
-        $response = $this->actingAs($user)->patch(route('preferences.update'), ['theme' => 'dark', 'remember_filters' => 1]);
-        if ($role === Role::SecurityAuditor) {
-            $response->assertForbidden();
-            $this->assertNull($user->fresh()->preferences);
-        } else {
-            $response->assertRedirect(route('profile.edit'))->assertSessionHas('status', 'Your display preferences were saved.');
-            $this->assertSame('dark', $user->fresh()->preferences['theme']);
-            $this->assertTrue($user->fresh()->preferences['remember_filters']);
-            $this->get(route('profile.edit'))->assertOk()->assertSee('data-theme="dark"', false)
-                ->assertSee('data-global-search', false)->assertSee('aria-label="Breadcrumb"', false)
-                ->assertSee('aria-keyshortcuts="Alt+/"', false)->assertSee('initials avatar');
-        }
-    }
+    #[DataProvider('roles')]
+public function test_preferences_are_persisted_for_each_web_role_and_auditors_are_denied(Role $role): void
+{
+    $user = $this->viewer($role);
 
+    $response = $this->actingAs($user)->patch(
+        route('preferences.update'),
+        ['theme' => 'dark', 'remember_filters' => 1]
+    );
+
+    if ($role === Role::SecurityAuditor) {
+        $response->assertForbidden();
+        $this->assertNull($user->fresh()->preferences);
+    } else {
+        $response->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('status', 'Your display preferences were saved.');
+
+        $this->assertSame('dark', $user->fresh()->preferences['theme']);
+        $this->assertTrue($user->fresh()->preferences['remember_filters']);
+
+        $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('data-theme="dark"', false)
+            ->assertDontSee('data-global-search', false)
+            ->assertSee('aria-label="Breadcrumb"', false)
+            ->assertDontSee('aria-keyshortcuts="Alt+/"', false)
+            ->assertSee('initials avatar')
+            ->assertSee('Display settings');
+
+        $this->get(route('equipment.index'))
+            ->assertOk()
+            ->assertSee('data-global-search', false)
+            ->assertSee('aria-keyshortcuts="Alt+/"', false);
+    }
+}
     #[DataProvider('roles')]
     public function test_invalid_preference_input_does_not_change_a_users_settings(Role $role): void
     {

@@ -16,6 +16,8 @@
 
 {{-- Password and confirmation fields --}}
 
+<p class="mt-4 text-sm text-slate-600">Use at least 8 characters, including one uppercase letter, one lowercase letter, and one number.</p>
+
 @foreach ([
     'password' => 'Password',
     'password_confirmation' => 'Confirm Password'

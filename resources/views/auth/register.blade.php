@@ -173,6 +173,8 @@
 
         {{-- Password and confirmation --}}
 
+        <p class="mb-3 text-sm text-slate-600">Use at least 8 characters, including one uppercase letter, one lowercase letter, and one number.</p>
+
         @foreach ([
             [
                 'id' => 'password',
