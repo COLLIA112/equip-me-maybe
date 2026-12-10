@@ -224,6 +224,17 @@
                         </li>
 
                         <li>
+                            <a href="#profile-display-settings"
+                               class="profile-navigation-link flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold">
+                                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="13" rx="2"/>
+                                    <path d="M8 21h8 M12 17v4"/>
+                                </svg>
+                                Display settings
+                            </a>
+                        </li>
+
+                        <li>
 
                             <a href="#profile-danger-zone"
                                class="profile-navigation-link profile-danger-link flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold">
@@ -269,6 +280,114 @@
 
                     @include('profile.partials.update-password-form')
 
+                </x-card>
+
+                <x-card id="profile-display-settings"
+                        class="profile-settings-card">
+                    <section aria-labelledby="profile-display-heading">
+                        <h2 id="profile-display-heading" class="text-xl font-bold text-slate-950">Display settings</h2>
+                        <p class="mt-2 text-sm text-slate-600">Personalize your appearance and equipment list preferences.</p>
+
+                        @php
+                            $preferences = $user->preferences ?? [];
+                            $theme = in_array($preferences['theme'] ?? 'system', ['light', 'dark', 'system'], true)
+                                ? ($preferences['theme'] ?? 'system') : 'system';
+                        @endphp
+
+                        <form method="POST" action="{{ route('preferences.update') }}" id="display-preferences-form" class="mt-6 space-y-5">
+                            @csrf
+                            @method('PATCH')
+
+                            <div>
+                                <label for="display-theme" class="block text-sm font-semibold">Color theme</label>
+                                <select id="display-theme" name="theme" class="mt-2 min-h-11 w-full rounded-xl border-slate-300 text-base sm:text-sm">
+                                    @foreach (['system' => 'Use device setting', 'light' => 'Light', 'dark' => 'Dark'] as $value => $label)
+                                        <option value="{{ $value }}" @selected(old('theme', $theme) === $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('theme')
+                                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <input type="hidden" name="remember_filters" value="0">
+                            <label class="flex min-h-11 items-center gap-3 text-sm">
+                                <input type="checkbox" name="remember_filters" value="1" @checked(old('remember_filters', $preferences['remember_filters'] ?? true)) class="shrink-0 rounded border-slate-300">
+                                <span>Remember my sort and filter choices</span>
+                            </label>
+                            @error('remember_filters')
+                                <p class="text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+
+                            <p id="display-preferences-status" role="status" aria-live="polite" class="text-sm text-slate-600">Changes are saved automatically.</p>
+                            <noscript>
+                                <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white">
+                                    Save preferences
+                                </button>
+                            </noscript>
+                        </form>
+                        <script>
+                            (() => {
+                                const form = document.getElementById('display-preferences-form');
+                                const theme = form.elements.namedItem('theme');
+                                const remember = form.querySelector('input[type="checkbox"][name="remember_filters"]');
+                                const status = document.getElementById('display-preferences-status');
+                                const root = document.documentElement;
+                                let saved = { theme: root.dataset.theme || 'system', remember: remember.checked };
+                                let saving = false;
+
+                                const applyTheme = (value) => {
+                                    root.dataset.theme = value;
+                                    root.classList.toggle('dark', value === 'dark' ||
+                                        (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches));
+                                };
+
+                                const save = async () => {
+                                    if (saving) return;
+                                    const requested = { theme: theme.value, remember: remember.checked };
+                                    const body = new FormData(form);
+                                    body.set('remember_filters', requested.remember ? '1' : '0');
+                                    saving = true;
+                                    theme.disabled = true;
+                                    remember.disabled = true;
+                                    form.setAttribute('aria-busy', 'true');
+                                    status.textContent = 'Saving preferences…';
+                                    applyTheme(requested.theme);
+                                    try {
+                                        const response = await fetch(form.action, {
+                                            method: 'POST',
+                                            headers: { 'Accept': 'application/json' },
+                                            credentials: 'same-origin',
+                                            body
+                                        });
+                                        if (!response.ok || response.redirected) throw new Error('Save failed');
+                                        const data = await response.json();
+                                        if (data.theme !== requested.theme || data.remember_filters !== requested.remember) {
+                                            throw new Error('Unexpected response');
+                                        }
+                                        saved = requested;
+                                        status.textContent = 'Preferences saved automatically.';
+                                    } catch (error) {
+                                        theme.value = saved.theme;
+                                        remember.checked = saved.remember;
+                                        applyTheme(saved.theme);
+                                        status.textContent = 'Could not save preferences. Please try again.';
+                                    } finally {
+                                        saving = false;
+                                        theme.disabled = false;
+                                        remember.disabled = false;
+                                        form.removeAttribute('aria-busy');
+                                    }
+                                };
+
+                                form.addEventListener('change', save);
+                                form.addEventListener('submit', (event) => {
+                                    event.preventDefault();
+                                    save();
+                                });
+                            })();
+                        </script>
+                    </section>
                 </x-card>
 
                 <x-card id="profile-danger-zone"

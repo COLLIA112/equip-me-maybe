@@ -67,7 +67,7 @@
 
             <p class="mt-1 text-sm leading-relaxed">
 
-                Use a strong, unique password that you do not use on other websites.
+                For your new password: Use at least 8 characters, including one uppercase letter, one lowercase letter, and one number. Use a unique password that you do not use on other websites.
 
             </p>
 

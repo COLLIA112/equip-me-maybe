@@ -88,6 +88,23 @@
 
     <div class="catalog-page space-y-6">
 
+        @if ($model === null)
+            @can('manage_equipment')
+                <x-card>
+                    <h2 class="text-lg font-semibold">Export and print</h2>
+                    <p class="mt-2 text-sm text-slate-600">Downloads include only equipment you manage, regardless of catalog filters. Spreadsheet formula cells are escaped in CSV exports.</p>
+                    <div class="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
+                        <a class="underline" href="{{ route('equipment.tools.export') }}">Export equipment CSV</a>
+                        <a class="underline" href="{{ route('equipment.tools.labels') }}">Choose QR labels to print</a>
+                        <a class="underline" href="{{ route('equipment.tools.template') }}">Download import template</a>
+                        @if (auth()->user()->hasRole(\App\Enums\Role::LabManager))
+                            <a class="underline" href="{{ route('equipment.tools.index') }}">Import and clone equipment</a>
+                        @endif
+                    </div>
+                </x-card>
+            @endcan
+        @endif
+
         @if ($model !== null)
 
             <a href="{{ route('equipment.index') }}"
@@ -283,7 +300,7 @@
                                type="search"
                                name="q"
                                data-filter-search
-                               @if ($model === null) data-global-search aria-keyshortcuts="Alt+/" @endif
+                               data-global-search aria-keyshortcuts="Alt+/"
                                aria-describedby="catalog-filter-help"
                                value="{{ $filters['q'] ?? '' }}"
                                maxlength="150"
