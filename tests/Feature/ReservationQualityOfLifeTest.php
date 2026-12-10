@@ -76,6 +76,57 @@ class ReservationQualityOfLifeTest extends TestCase
             ->assertSee('Overdue')->assertSee('Showing 1–1 of 1')->assertSee('value="find@example"', false);
     }
 
+    public function test_queue_due_today_matches_dashboard_dates_and_overrides_conflicting_filters(): void
+    {
+        $this->travelTo(now()->setTime(12, 0));
+        [$manager, $item] = $this->fixture('lab_manager');
+        $borrower = User::factory()->student()->create(['name' => 'Daily Search', 'email' => 'daily-search@example.test']);
+        $today = today();
+
+        $atStart = Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => $today->copy()->subDay(),
+            'ends_at' => $today->copy()->startOfDay(),
+        ]);
+        $atEnd = Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => $today->copy()->startOfDay(),
+            'ends_at' => $today->copy()->endOfDay(),
+        ]);
+        Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => $today->copy()->subDays(2),
+            'ends_at' => $today->copy()->subDay()->endOfDay(),
+        ]);
+        Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => $today->copy()->addDay(),
+            'ends_at' => $today->copy()->addDay()->startOfDay(),
+        ]);
+        Reservation::factory()->for($item)->for($borrower, 'user')->create([
+            'starts_at' => $today->copy()->startOfDay(),
+            'ends_at' => $today->copy()->endOfDay(),
+        ]);
+        $foreignItem = Equipment::factory()->create();
+        Reservation::factory()->for($foreignItem)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => $today->copy()->subDay(),
+            'ends_at' => $today->copy()->endOfDay(),
+        ]);
+
+        $this->actingAs($manager)
+            ->get(route('reservations.queue', [
+                'due_today' => 1,
+                'status' => 'pending',
+                'overdue' => 1,
+                'q' => 'daily-search',
+                'sort' => 'ends_at',
+                'direction' => 'desc',
+            ]))
+            ->assertOk()
+            ->assertViewHas('reservations', fn ($rows) => $rows->total() === 2
+                && $rows->getCollection()->pluck('id')->all() === [$atEnd->id, $atStart->id])
+            ->assertViewHas('filters', fn ($filters) => ($filters['due_today'] ?? null) === '1'
+                && ! isset($filters['status']) && ! isset($filters['overdue'])
+                && $filters['q'] === 'daily-search' && $filters['sort'] === 'ends_at')
+            ->assertSee('Checked out, ends today');
+    }
+
     public function test_queue_summary_counts_are_lab_wide_and_independent_of_the_current_page(): void
     {
         [$manager, $item] = $this->fixture('lab_manager');

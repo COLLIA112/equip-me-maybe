@@ -33,6 +33,10 @@ class ReservationFilterRequest extends FormRequest
         if (in_array($this->query('overdue'), ['1', 1, true], true)) {
             $filters['overdue'] = '1';
         }
+        if ($this->routeIs('reservations.queue') && in_array($this->query('due_today'), ['1', 1, true], true)) {
+            $filters['due_today'] = '1';
+            unset($filters['status'], $filters['overdue']);
+        }
         $page = $this->query('page');
         if (is_scalar($page) && filter_var($page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false) {
             $filters['page'] = (int) $page;
@@ -43,7 +47,7 @@ class ReservationFilterRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'status' => ['sometimes', Rule::enum(ReservationStatus::class)],
             'q' => ['sometimes', 'string', 'max:150'],
             'sort' => ['sometimes', Rule::in(['starts_at', 'ends_at', 'status', 'equipment', 'borrower'])],
@@ -51,10 +55,21 @@ class ReservationFilterRequest extends FormRequest
             'overdue' => ['sometimes', 'boolean'],
             'page' => ['sometimes', 'integer', 'min:1'],
         ];
+
+        if ($this->routeIs('reservations.queue')) {
+            $rules['due_today'] = ['sometimes', Rule::in(['1'])];
+        }
+
+        return $rules;
     }
 
     public function filters(): array
     {
-        return $this->safe()->only(['status', 'q', 'sort', 'direction', 'overdue']);
+        $filters = $this->safe()->only(['status', 'q', 'sort', 'direction', 'overdue']);
+        if ($this->routeIs('reservations.queue')) {
+            $filters['due_today'] = $this->safe()->only(['due_today'])['due_today'] ?? null;
+        }
+
+        return array_filter($filters, fn ($value) => $value !== null);
     }
 }

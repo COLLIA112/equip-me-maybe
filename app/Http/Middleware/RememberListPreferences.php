@@ -66,6 +66,9 @@ class RememberListPreferences
                 $normalized[$key] = $value;
             }
         }
+        if ($name === 'reservations.queue' && ($normalized['due_today'] ?? null) === '1') {
+            unset($normalized['status'], $normalized['overdue']);
+        }
         if ($name === 'department.index' && ($normalized['period'] ?? '') === 'custom') {
             $valid = isset($normalized['from'], $normalized['to'])
                 && $normalized['from'] <= $normalized['to']
@@ -128,12 +131,20 @@ class RememberListPreferences
                 'sort' => ['nullable', Rule::in(['name', 'serial_number', 'status', 'created_at'])],
                 'direction' => $direction,
             ],
-            'reservations.index', 'reservations.queue' => [
+            'reservations.index' => [
                 'q' => ['nullable', 'string', 'max:150'],
                 'status' => ['nullable', Rule::enum(ReservationStatus::class)],
                 'sort' => ['nullable', Rule::in(['starts_at', 'ends_at', 'status', 'equipment', 'borrower'])],
                 'direction' => $direction,
                 'overdue' => ['nullable', Rule::in(['1'])],
+            ],
+            'reservations.queue' => [
+                'q' => ['nullable', 'string', 'max:150'],
+                'status' => ['nullable', Rule::enum(ReservationStatus::class)],
+                'sort' => ['nullable', Rule::in(['starts_at', 'ends_at', 'status', 'equipment', 'borrower'])],
+                'direction' => $direction,
+                'overdue' => ['nullable', Rule::in(['1'])],
+                'due_today' => ['nullable', Rule::in(['1'])],
             ],
             'maintenance.index' => [
                 'status' => ['nullable', Rule::in(['open', 'resolved'])],

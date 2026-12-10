@@ -144,6 +144,39 @@ try{
  await check('bulk approve preserves compliance per row',async()=>{await m.goto(base+'/queue?status=pending&sort=starts_at&direction=asc');for(const item of [fixtures.bulkready,fixtures.bulkblocked])await m.locator(`input[name="reservation_ids[]"][value="${item.reservation}"]`).check();await m.locator('#bulk-action').selectOption('approve');await confirm(m,m.getByRole('button',{name:'Apply to selected (maximum 50)'}));assert((await m.locator('body').innerText()).includes('1 succeeded, 1 skipped'),'partial result not shown');assert((await m.locator('body').innerText()).includes('QA bulkblocked safety 1'),'missing-document reason not shown');});
  await check('approved reservation downloads a valid calendar file',async()=>{await s.goto(base+`/reservations/${fixtures.bulkready.reservation}`);const text=await downloadable(s,s.getByRole('link',{name:'Add to calendar (.ics)'}),'.ics');assert(text.includes('BEGIN:VCALENDAR')&&text.includes('DTSTART:')&&text.includes('STATUS:CONFIRMED'),'invalid calendar');});
  await check('Reserve again pre-fills future date and original duration',async()=>{await s.goto(base+`/reservations/${fixtures.past.reservation}`);await s.getByRole('link',{name:'Reserve again'}).click();const start=await s.locator('#starts_at').inputValue(),end=await s.locator('#ends_at').inputValue();assert(start&&end,'prefill missing');assert(Date.parse(end+'Z')-Date.parse(start+'Z')===7200000,'original two-hour duration not preserved');});
+ await check('manager overview cards link to the correct lists and due-today is keyboard reachable',async()=>{
+  await m.goto(base+'/dashboard');
+  const cards=m.locator('[data-dashboard-stat-link]');
+  assert(await cards.count()===6,'expected six linked manager statistics');
+  const links=await cards.evaluateAll(elements=>elements.map(element=>({label:element.innerText,href:element.href})));
+  const byLabel=label=>links.find(link=>link.label.includes(label));
+  const equipment=new URL(byLabel('Equipment in my lab').href);
+  const pending=new URL(byLabel('Needs approval').href);
+  const due=new URL(byLabel('Due today').href);
+  const overdue=new URL(byLabel('Overdue returns').href);
+  const repair=new URL(byLabel('Under repair').href);
+  const checkout=new URL(byLabel('Active checkouts').href);
+  assert(equipment.pathname==='/equipment'&&equipment.searchParams.has('lab_id'),'equipment card missing assigned lab filter');
+  assert(pending.pathname==='/queue'&&pending.searchParams.get('status')==='pending','pending card destination incorrect');
+  assert(due.pathname==='/queue'&&due.searchParams.get('due_today')==='1','due-today card destination incorrect');
+  assert(overdue.pathname==='/queue'&&overdue.searchParams.get('overdue')==='1','overdue card destination incorrect');
+  assert(repair.pathname==='/equipment'&&repair.searchParams.has('lab_id')&&repair.searchParams.get('status')==='under_repair','repair card destination incorrect');
+  assert(checkout.pathname==='/queue'&&checkout.searchParams.get('status')==='checked_out','checkout card destination incorrect');
+  const dueCard=m.locator('[data-dashboard-stat-link]').filter({hasText:'Due today'});
+  await dueCard.focus();
+  const focusStyle=await dueCard.evaluate(element=>({visible:element.matches(':focus-visible'),outline:getComputedStyle(element).outlineWidth}));
+  assert(focusStyle.visible&&focusStyle.outline==='3px','keyboard focus ring is not visible '+JSON.stringify(focusStyle));
+  await Promise.all([m.waitForURL(url=>url.pathname==='/queue'&&url.searchParams.get('due_today')==='1'),m.keyboard.press('Enter')]);
+  assert(await m.locator('#queue-due-today').inputValue()==='1','keyboard navigation did not select the due-today filter');
+ });
+ await check('counter shows grouped active lists and searches by reservation number',async()=>{
+  await m.goto(base+'/counter');
+  assert(await m.getByRole('heading',{name:'Approved reservations for handover'}).isVisible(),'handover group missing from default counter');
+  assert(await m.getByRole('heading',{name:'Checked-out reservations for return'}).isVisible(),'return group missing from default counter');
+  await m.locator('#counter-search').fill(String(fixtures.active.reservation));
+  await Promise.all([m.waitForURL(url=>url.pathname==='/counter'&&url.searchParams.get('q')===String(fixtures.active.reservation)),m.getByRole('button',{name:'Search reservations'}).click()]);
+  assert(await m.locator(`[data-counter-reservation="${fixtures.active.reservation}"]`).count()===1,'reservation-number search missed the active checkout');
+ });
  await check('counter reports malformed input and identifies lowercase QR text',async()=>{
   await m.goto(base+'/counter');
   const code=m.locator('#counter-code'),find=m.getByRole('button',{name:'Find booking'});

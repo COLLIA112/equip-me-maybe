@@ -149,6 +149,59 @@ class ReservationConvenienceTest extends TestCase
             ->assertDontSee($foreign->equipment->serial_number);
     }
 
+    public function test_counter_defaults_to_paginated_lab_scoped_handover_and_return_groups(): void
+    {
+        [$manager, $item] = $this->fixture('lab_manager');
+        $borrower = User::factory()->student()->create();
+        Reservation::factory()->count(11)->for($item)->for($borrower, 'user')->approved()->create();
+        Reservation::factory()->count(11)->for($item)->for($borrower, 'user')->checkedOut()->create();
+        $pending = Reservation::factory()->for($item)->for($borrower, 'user')->create();
+        $foreignItem = Equipment::factory()->create();
+        $foreign = Reservation::factory()->for($foreignItem)->for($borrower, 'user')->approved()->create();
+
+        $this->actingAs($manager)->get(route('reservations.counter'))->assertOk()
+            ->assertViewHas('handoverReservations', fn ($rows) => $rows->total() === 11 && $rows->count() === 10)
+            ->assertViewHas('returnReservations', fn ($rows) => $rows->total() === 11 && $rows->count() === 10)
+            ->assertSee('Approved reservations for handover')
+            ->assertSee('Checked-out reservations for return')
+            ->assertSee('handover_page=2', false)
+            ->assertSee('return_page=2', false)
+            ->assertDontSee('Reservation #'.$pending->id)
+            ->assertDontSee('Reservation #'.$foreign->id)
+            ->assertSee($item->serial_number)
+            ->assertSee($item->qr_code)
+            ->assertSee($borrower->email);
+    }
+
+    public function test_counter_search_matches_borrower_equipment_and_reservation_number_in_own_lab(): void
+    {
+        [$manager, $item] = $this->fixture('lab_manager');
+        $item->update(['name' => 'Search scope camera', 'serial_number' => 'SEARCH-SERIAL-1']);
+        $borrower = User::factory()->student()->create([
+            'name' => 'Counter Search Borrower',
+            'email' => 'counter-search@example.test',
+        ]);
+        $reservation = Reservation::factory()->for($item)->for($borrower, 'user')->approved()->create();
+        $foreignItem = Equipment::factory()->create();
+        $foreign = Reservation::factory()->for($foreignItem)->for($borrower, 'user')->approved()->create();
+
+        foreach ([
+            $borrower->name,
+            $borrower->email,
+            $item->name,
+            $item->serial_number,
+            $item->qr_code,
+            (string) $reservation->id,
+            '#'.$reservation->id,
+        ] as $term) {
+            $this->actingAs($manager)->get(route('reservations.counter', ['q' => $term]))->assertOk()
+                ->assertViewHas('handoverReservations', fn ($rows) => $rows->total() === 1
+                    && $rows->first()->id === $reservation->id)
+                ->assertSee('Reservation #'.$reservation->id)
+                ->assertDontSee('Reservation #'.$foreign->id);
+        }
+    }
+
     #[DataProvider('roles')]
     public function test_return_condition_is_manager_only_and_damage_creates_linked_maintenance(string $role): void
     {

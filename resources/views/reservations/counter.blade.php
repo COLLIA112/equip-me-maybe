@@ -16,8 +16,8 @@
             <div class="counter-workflow-card">
                 <span class="counter-step-number">01</span>
                 <div>
-                    <h2>Find equipment</h2>
-                    <p>Enter an equipment code or reservation number.</p>
+                    <h2>Find a reservation</h2>
+                    <p>Search the lists or enter an equipment code or reservation number.</p>
                 </div>
             </div>
 
@@ -152,212 +152,160 @@
             </form>
         </section>
 
-        {{-- Initial state --}}
-        @if (blank($code) && $reservations->isEmpty())
+        <section class="counter-panel" aria-labelledby="counter-search-title">
 
-            <section class="counter-empty">
-                <div class="counter-empty-icon">
-                    <svg aria-hidden="true" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor"
-                         stroke-width="1.5"
-                         stroke-linejoin="round">
-                        <rect x="5" y="4" width="14" height="17" rx="2"/>
-                        <path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h4"/>
-                    </svg>
+            <div class="counter-section-heading">
+                <div>
+                    <h2 id="counter-search-title">Search active reservations</h2>
+                    <p>Search by borrower, equipment details, or reservation number.</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ route('reservations.counter') }}">
+
+                <label for="counter-search" class="counter-label">
+                    Borrower name or email, equipment name, serial/code, or reservation number
+                </label>
+
+                <div class="counter-lookup-row">
+                    <input id="counter-search"
+                           name="q"
+                           type="search"
+                           value="{{ old('q', $search) }}"
+                           maxlength="150"
+                           placeholder="Search active reservations"
+                           autocomplete="off"
+                           aria-describedby="counter-search-help @error('q') counter-search-error @enderror"
+                           @error('q') aria-invalid="true" @enderror
+                           class="counter-input">
+
+                    <button type="submit" class="counter-button counter-primary">
+                        Search reservations
+                    </button>
                 </div>
 
-                <h2>Ready to process equipment</h2>
-
-                <p>
-                    Search for a reservation using the form above.
-                    Matching bookings will appear here.
+                <p id="counter-search-help" class="counter-muted">
+                    Results are limited to approved and checked-out reservations in your assigned lab.
                 </p>
-            </section>
 
-        @endif
+                @error('q')
+                    <p id="counter-search-error" role="alert" class="counter-error">{{ $message }}</p>
+                @enderror
 
-
-        {{-- No results --}}
-        @if (filled($code) && $reservations->isEmpty())
-
-            <section class="counter-empty" role="status">
-
-                <div class="counter-empty-icon">
-                    <svg aria-hidden="true" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor"
-                        stroke-width="1.8">
-                        <circle cx="11" cy="11" r="7"/>
-                        <path d="m16 16 5 5M8 11h6"/>
-                    </svg>
-                </div>
-
-                @if ($equipment)
-                    <h2>No active booking found</h2>
-
-                    <p>
-                        The equipment was identified, but no approved or
-                        checked-out reservation was found in your lab.
-                    </p>
-
-                    <h3>
-                        <a class="counter-link"
-                        href="{{ route('equipment.show', $equipment) }}">
-                            {{ $equipment->name }}
-                        </a>
-                    </h3>
-
-                    <p>
-                        Serial number: {{ $equipment->serial_number }}
-                    </p>
-                @else
-                    <h2>No matching bookings</h2>
-
-                    <p>
-                        No approved or checked-out reservation was found
-                        in your lab. Check the code or booking status.
+                @if (filled($search))
+                    <p class="counter-muted" role="status">
+                        Search results for “{{ $search }}”.
+                        <a class="counter-link" href="{{ route('reservations.counter') }}">Clear search</a>
                     </p>
                 @endif
 
-                <span class="counter-search-code">{{ $code }}</span>
+            </form>
 
-                <a href="#counter-code" class="counter-link">
-                    Try another equipment code
-                </a>
+        </section>
 
-            </section>
+        @if (blank($code))
 
-        @endif
+            <div class="space-y-6" role="group" aria-label="Active reservation groups">
 
+                <section class="space-y-4" aria-labelledby="counter-handover-heading">
 
-        {{-- Matching reservations --}}
-        @if ($reservations->isNotEmpty())
+                    <div class="counter-results-heading">
+                        <div>
+                            <h2 id="counter-handover-heading">Approved reservations for handover</h2>
+                            <p>Handover eligibility is checked again when the action is submitted.</p>
+                        </div>
+                        <span class="counter-result-count">{{ $handoverReservations->total() }} found</span>
+                    </div>
 
-            <div class="counter-results-heading">
-                <div>
-                    <h2>Matching reservations</h2>
-                    <p>Review the booking before processing equipment.</p>
+                    @if ($handoverReservations->isEmpty())
+                        <section class="counter-empty" role="status">
+                            <h3>No approved reservations match this search.</h3>
+                            <p>{{ filled($search) ? 'Try a different borrower, equipment detail, or reservation number.' : 'There are no approved reservations in your lab right now.' }}</p>
+                        </section>
+                    @else
+                        <div class="counter-results-grid">
+                            @foreach ($handoverReservations as $r)
+                                @include('reservations._counter-reservation-card', ['r' => $r, 'missingDocuments' => $missingDocuments])
+                            @endforeach
+                        </div>
+                        {{ $handoverReservations->links() }}
+                    @endif
+
+                </section>
+
+                <section class="space-y-4" aria-labelledby="counter-return-heading">
+
+                    <div class="counter-results-heading">
+                        <div>
+                            <h2 id="counter-return-heading">Checked-out reservations for return</h2>
+                            <p>Review borrower and equipment details before receiving a return.</p>
+                        </div>
+                        <span class="counter-result-count">{{ $returnReservations->total() }} found</span>
+                    </div>
+
+                    @if ($returnReservations->isEmpty())
+                        <section class="counter-empty" role="status">
+                            <h3>No checked-out reservations match this search.</h3>
+                            <p>{{ filled($search) ? 'Try a different borrower, equipment detail, or reservation number.' : 'There are no checked-out reservations in your lab right now.' }}</p>
+                        </section>
+                    @else
+                        <div class="counter-results-grid">
+                            @foreach ($returnReservations as $r)
+                                @include('reservations._counter-reservation-card', ['r' => $r, 'missingDocuments' => $missingDocuments])
+                            @endforeach
+                        </div>
+                        {{ $returnReservations->links() }}
+                    @endif
+
+                </section>
+
+            </div>
+
+        @else
+
+            @if ($reservations->isEmpty())
+
+                <section class="counter-empty" role="status">
+                    <div class="counter-empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m16 16 5 5M8 11h6"/>
+                        </svg>
+                    </div>
+
+                    @if ($equipment)
+                        <h2>No active booking found</h2>
+                        <p>The equipment was identified, but no approved or checked-out reservation was found in your lab.</p>
+                        <h3>
+                            <a class="counter-link" href="{{ route('equipment.show', $equipment) }}">{{ $equipment->name }}</a>
+                        </h3>
+                        <p>Serial number: {{ $equipment->serial_number }}</p>
+                    @else
+                        <h2>No matching bookings</h2>
+                        <p>No approved or checked-out reservation was found in your lab. Check the code or booking status.</p>
+                    @endif
+
+                    <span class="counter-search-code">{{ $code }}</span>
+                    <a href="#counter-code" class="counter-link">Try another equipment code</a>
+                </section>
+
+            @else
+
+                <div class="counter-results-heading">
+                    <div>
+                        <h2>Matching reservations</h2>
+                        <p>Review the booking before processing equipment.</p>
+                    </div>
+                    <span class="counter-result-count">{{ $reservations->count() }} found</span>
                 </div>
 
-                <span class="counter-result-count">
-                    {{ $reservations->count() }} found
-                </span>
-            </div>
+                <div class="counter-results-grid">
+                    @foreach ($reservations as $r)
+                        @include('reservations._counter-reservation-card', ['r' => $r, 'missingDocuments' => $missingDocuments])
+                    @endforeach
+                </div>
 
-            <div class="counter-results-grid">
-
-                @foreach ($reservations as $r)
-
-                    @php
-                        $missing = $missingDocuments[$r->id] ?? [];
-                        $isHandover = $r->status === \App\Enums\ReservationStatus::Approved;
-                    @endphp
-
-                    <article class="counter-panel counter-result-card"
-                             aria-labelledby="counter-reservation-{{ $r->id }}">
-
-                        <div class="counter-result-header">
-
-                            <span class="counter-operation">
-                                {{ $isHandover ? 'Handover' : 'Return' }}
-                            </span>
-
-                            <x-badge :status="$r->status" />
-
-                        </div>
-
-                        <h3 id="counter-reservation-{{ $r->id }}">
-                            {{ $r->equipment->name }}
-                        </h3>
-
-                        <a class="counter-link"
-                           href="{{ route('reservations.show', $r) }}">
-                            Reservation #{{ $r->id }}
-                        </a>
-
-                        <dl class="counter-booking-details">
-
-                            <div>
-                                <dt>Borrower</dt>
-                                <dd>{{ $r->user->name }}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Scheduled handover</dt>
-                                <dd>{{ $r->starts_at->format('M j, Y g:i A') }}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Expected return</dt>
-                                <dd>{{ $r->ends_at->format('M j, Y g:i A') }}</dd>
-                            </div>
-
-                        </dl>
-
-                        @if ($r->isOverdue())
-                            <div class="counter-alert counter-warning">
-                                <strong>Overdue</strong>
-                                <p>This equipment is past its expected return time.</p>
-                            </div>
-                        @endif
-
-                        @if ($isHandover)
-
-                            <div id="counter-compliance-{{ $r->id }}"
-                                 class="counter-alert {{ $missing === [] ? 'counter-success' : 'counter-warning' }}">
-
-                                <strong>Document requirements</strong>
-
-                                <p>
-                                    {{ $missing === []
-                                        ? 'All required documents acknowledged.'
-                                        : 'Must acknowledge: '.implode(', ', $missing).'.' }}
-                                </p>
-                            </div>
-
-                            <form method="POST"
-                                  action="{{ route('reservations.handover', $r) }}"
-                                  data-confirm="Confirm handover of this equipment?">
-
-                                @csrf
-                                @method('PATCH')
-
-                                <button type="submit"
-                                        @disabled($missing !== [])
-                                        aria-describedby="counter-compliance-{{ $r->id }}"
-                                        class="counter-button counter-primary counter-full-button">
-                                    Hand over equipment
-                                </button>
-
-                            </form>
-
-                        @else
-
-                            <form method="POST"
-                                  action="{{ route('reservations.return', $r) }}"
-                                  data-confirm="Record this item as returned?"
-                                  class="counter-return-form">
-
-                                @csrf
-                                @method('PATCH')
-
-                                <h4>Return condition</h4>
-
-                                @include('reservations._return-condition')
-
-                                <button type="submit"
-                                        class="counter-button counter-primary counter-full-button">
-                                    Receive return
-                                </button>
-
-                            </form>
-
-                        @endif
-
-                    </article>
-
-                @endforeach
-
-            </div>
+            @endif
 
         @endif
 

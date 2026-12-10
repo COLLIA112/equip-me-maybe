@@ -109,6 +109,7 @@ class ReservationController extends Controller
                 fn ($query) => $query->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Approved, ReservationStatus::CheckedOut]))
             ->when($filters['q'] ?? null, fn ($query, $search) => $query->whereHas('user', fn ($borrower) => $borrower
                 ->where(fn ($match) => $match->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
+            ->when($filters['due_today'] ?? false, fn ($query) => $query->checkedOut()->whereDate('ends_at', today()))
             ->when($filters['overdue'] ?? false, fn ($query) => $query->checkedOut()->where('ends_at', '<', now()));
         if (! isset($filters['sort'])) {
             $query->orderByRaw('CASE WHEN reservations.status = ? THEN 0 ELSE 1 END', [ReservationStatus::Pending->value]);
@@ -117,7 +118,8 @@ class ReservationController extends Controller
         $reservations = $query->paginate(15)->withQueryString();
         $missingDocuments = $this->service->missingDocumentMap($reservations->getCollection());
         $compliance = array_map(fn (array $titles) => $titles === [], $missingDocuments);
-        $activeFilters = filled($filters['status'] ?? null) || filled($filters['q'] ?? null) || filled($filters['overdue'] ?? null);
+        $activeFilters = filled($filters['status'] ?? null) || filled($filters['q'] ?? null)
+            || filled($filters['overdue'] ?? null) || filled($filters['due_today'] ?? null);
 
         return view('reservations.queue', compact('reservations', 'compliance', 'missingDocuments', 'filters', 'activeFilters', 'queueCounts'));
     }
@@ -214,8 +216,11 @@ class ReservationController extends Controller
     public function counter(CounterLookupRequest $request)
     {
         $code = $request->validated('code');
+        $search = $request->validated('q');
         $equipment = null;
         $reservations = collect();
+        $handoverReservations = null;
+        $returnReservations = null;
         if (filled($code)) {
             $number = ltrim($code, '#');
             $byNumber = ctype_digit($number);
@@ -233,10 +238,39 @@ class ReservationController extends Controller
                         fn ($query) => $query->whereBelongsTo($equipment))
                     ->orderBy('starts_at')->limit(20)->get();
             }
+        } else {
+            $labReservations = Reservation::query()->with(['equipment', 'user'])
+                ->whereHas('equipment', fn ($query) => $query->where('lab_id', $request->user()->lab_id))
+                ->whereIn('status', [ReservationStatus::Approved, ReservationStatus::CheckedOut])
+                ->when(filled($search), function ($query) use ($search) {
+                    preg_match('/\A#?([0-9]+)\z/', $search, $numberMatch);
+                    $reservationNumber = $numberMatch[1] ?? null;
+                    $query->where(function ($matches) use ($search, $reservationNumber) {
+                        if ($reservationNumber !== null) {
+                            $matches->where('reservations.id', $reservationNumber);
+                        }
+                        $matches->orWhereHas('user', fn ($borrower) => $borrower
+                            ->where('name', 'like', '%'.$search.'%')
+                            ->orWhere('email', 'like', '%'.$search.'%'))
+                            ->orWhereHas('equipment', fn ($item) => $item
+                                ->where('name', 'like', '%'.$search.'%')
+                                ->orWhere('serial_number', 'like', '%'.$search.'%')
+                                ->orWhere('qr_code', 'like', '%'.$search.'%'));
+                    });
+                });
+            $handoverReservations = (clone $labReservations)->where('status', ReservationStatus::Approved)
+                ->orderBy('starts_at')->orderBy('id')
+                ->paginate(10, ['*'], 'handover_page')->withQueryString();
+            $returnReservations = (clone $labReservations)->where('status', ReservationStatus::CheckedOut)
+                ->orderBy('ends_at')->orderBy('id')
+                ->paginate(10, ['*'], 'return_page')->withQueryString();
         }
-        $missingDocuments = $this->service->missingDocumentMap($reservations);
+        $listedReservations = filled($code)
+            ? $reservations
+            : $handoverReservations->getCollection()->concat($returnReservations->getCollection());
+        $missingDocuments = $this->service->missingDocumentMap($listedReservations);
 
-        return view('reservations.counter', compact('reservations', 'code', 'equipment', 'missingDocuments'));
+        return view('reservations.counter', compact('reservations', 'code', 'equipment', 'missingDocuments', 'search', 'handoverReservations', 'returnReservations'));
     }
 
     public function counterLookup(CounterLookupRequest $request): RedirectResponse

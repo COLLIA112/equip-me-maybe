@@ -25,6 +25,7 @@ class DashboardController extends Controller
         }
 
         $stats = [];
+        $statLinks = [];
         $recent = $upcoming = $active = $recentMaintenance = $pendingDocuments = collect();
         $documentTotal = $documentAcknowledged = 0;
 
@@ -77,6 +78,14 @@ class DashboardController extends Controller
                 'Under repair' => $counts?->repair_count ?? 0,
                 'Active checkouts' => $counts?->checked_out_count ?? 0,
             ];
+            $statLinks = [
+                'Equipment in my lab' => route('equipment.index', ['lab_id' => $user->lab_id]),
+                'Needs approval' => route('reservations.queue', ['status' => 'pending']),
+                'Due today' => route('reservations.queue', ['due_today' => 1]),
+                'Overdue returns' => route('reservations.queue', ['overdue' => 1]),
+                'Under repair' => route('equipment.index', ['lab_id' => $user->lab_id, 'status' => EquipmentStatus::UnderRepair->value]),
+                'Active checkouts' => route('reservations.queue', ['status' => ReservationStatus::CheckedOut->value]),
+            ];
             $reservations = Reservation::whereHas('equipment', fn ($query) => $query->where('lab_id', $user->lab_id));
             $recent = $reservations->with(['equipment.lab', 'user'])->latest('updated_at')->limit(6)->get();
             $recentMaintenance = MaintenanceLog::whereHas('equipment', fn ($query) => $query->where('lab_id', $user->lab_id))
@@ -85,6 +94,6 @@ class DashboardController extends Controller
 
         $role = $user->role;
 
-        return view('dashboard', compact('role', 'stats', 'recent', 'upcoming', 'active', 'recentMaintenance', 'pendingDocuments', 'documentTotal', 'documentAcknowledged'));
+        return view('dashboard', compact('role', 'stats', 'statLinks', 'recent', 'upcoming', 'active', 'recentMaintenance', 'pendingDocuments', 'documentTotal', 'documentAcknowledged'));
     }
 }

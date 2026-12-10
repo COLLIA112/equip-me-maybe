@@ -83,11 +83,33 @@ class MaintenanceDashboardQualityTest extends TestCase
             $this->get(route('department.index'))->assertOk()->assertSee('Total reservations')->assertSee('Recorded breakdowns');
         } elseif ($role === Role::LabManager) {
             $response->assertOk()->assertSee('Needs approval')->assertSee('Due today')->assertSee('Overdue returns')
-                ->assertSee('overdue=1', false)->assertDontSee('Documents still to acknowledge');
+                ->assertSee('overdue=1', false)->assertSee('data-dashboard-stat-link', false)
+                ->assertDontSee('Documents still to acknowledge');
         } else {
             $response->assertOk()->assertSee('Upcoming reservations')->assertSee('Documents still to acknowledge')
-                ->assertDontSee('Open reservation queue')->assertDontSee('Overdue returns');
+                ->assertDontSee('Open reservation queue')->assertDontSee('Overdue returns')
+                ->assertDontSee('data-dashboard-stat-link', false);
         }
+    }
+
+    public function test_manager_dashboard_statistics_link_to_their_lab_and_matching_queue_filters(): void
+    {
+        $lab = Lab::factory()->create();
+        $manager = User::factory()->labManager($lab)->create();
+        $response = $this->actingAs($manager)->get(route('dashboard'))->assertOk();
+
+        $urls = [
+            route('equipment.index', ['lab_id' => $lab->id]),
+            route('reservations.queue', ['status' => 'pending']),
+            route('reservations.queue', ['due_today' => 1]),
+            route('reservations.queue', ['overdue' => 1]),
+            route('equipment.index', ['lab_id' => $lab->id, 'status' => 'under_repair']),
+            route('reservations.queue', ['status' => 'checked_out']),
+        ];
+        foreach ($urls as $url) {
+            $response->assertSee('href="'.e($url).'"', false);
+        }
+        $this->assertSame(6, substr_count($response->getContent(), 'data-dashboard-stat-link'));
     }
 
     public function test_borrower_dashboard_document_progress_excludes_other_borrowers_and_acknowledged_documents(): void

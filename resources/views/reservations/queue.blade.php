@@ -356,6 +356,7 @@
 
                         Search results update automatically while typing.
                         Use Apply filters to update the selected status and return date.
+                        Due today takes precedence over status and overdue filters.
 
                     </p>
 
@@ -363,7 +364,7 @@
 
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
                 <div class="min-w-0">
 
@@ -425,6 +426,29 @@
                             </option>
 
                         @endforeach
+
+                    </select>
+
+                </div>
+
+                <div class="min-w-0">
+
+                    <label for="queue-due-today"
+                           class="mb-2 block text-sm font-semibold">
+
+                        Due today
+
+                    </label>
+
+                    <select id="queue-due-today"
+                            name="due_today"
+                            class="min-h-11 w-full rounded-xl border-slate-300 text-sm">
+
+                        <option value="">Any due date</option>
+
+                        <option value="1" @selected((string) ($filters['due_today'] ?? '') === '1')>
+                            Checked out, ends today
+                        </option>
 
                     </select>
 

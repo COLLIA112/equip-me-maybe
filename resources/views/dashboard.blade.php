@@ -390,9 +390,21 @@
 
             </div>
 
-            <dl class="dashboard-stats grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+            <div class="dashboard-stats grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
 
                 @foreach ($stats as $label => $value)
+
+                    @php
+                        $statUrl = $statLinks[$label] ?? null;
+                    @endphp
+
+                    @if ($statUrl)
+
+                        <a href="{{ $statUrl }}"
+                           data-dashboard-stat-link
+                           class="dashboard-stat-link group block h-full cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+
+                    @endif
 
                     <x-card class="dashboard-stat"
                             data-tone="{{ $statTones[$loop->index % count($statTones)] }}">
@@ -401,13 +413,17 @@
 
                             <div class="min-w-0">
 
-                                <dt class="stat-label break-words">
-                                    {{ $label }}
-                                </dt>
+                                <dl>
 
-                                <dd class="stat-number">
-                                    {{ $value }}
-                                </dd>
+                                    <dt class="stat-label break-words">
+                                        {{ $label }}
+                                    </dt>
+
+                                    <dd class="stat-number">
+                                        {{ $value }}
+                                    </dd>
+
+                                </dl>
 
                             </div>
 
@@ -433,9 +449,15 @@
 
                     </x-card>
 
+                    @if ($statUrl)
+
+                        </a>
+
+                    @endif
+
                 @endforeach
 
-            </dl>
+            </div>
 
         </section>
 
