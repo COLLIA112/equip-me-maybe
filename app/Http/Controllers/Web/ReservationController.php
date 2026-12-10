@@ -89,22 +89,37 @@ class ReservationController extends Controller
     {
         abort_unless($request->user()->hasRole(Role::LabManager), 403);
         $filters = $request->filters();
-        $query = Reservation::query()
+        $labQueue = Reservation::query()
+            ->whereHas('equipment', fn ($query) => $query->where('lab_id', $request->user()->lab_id));
+        $statusCounts = (clone $labQueue)
+            ->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Approved, ReservationStatus::CheckedOut])
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $queueCounts = [
+            'pending' => (int) ($statusCounts[ReservationStatus::Pending->value] ?? 0),
+            'approved' => (int) ($statusCounts[ReservationStatus::Approved->value] ?? 0),
+            'checked_out' => (int) ($statusCounts[ReservationStatus::CheckedOut->value] ?? 0),
+            'overdue' => (clone $labQueue)->checkedOut()->where('ends_at', '<', now())->count(),
+        ];
+        $query = (clone $labQueue)
             ->with(['equipment', 'user'])
-            ->whereHas('equipment', fn ($query) => $query->where('lab_id', $request->user()->lab_id))
             ->when($filters['status'] ?? null,
                 fn ($query, $status) => $query->where('status', $status),
                 fn ($query) => $query->whereIn('status', [ReservationStatus::Pending, ReservationStatus::Approved, ReservationStatus::CheckedOut]))
             ->when($filters['q'] ?? null, fn ($query, $search) => $query->whereHas('user', fn ($borrower) => $borrower
                 ->where(fn ($match) => $match->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
             ->when($filters['overdue'] ?? false, fn ($query) => $query->checkedOut()->where('ends_at', '<', now()));
+        if (! isset($filters['sort'])) {
+            $query->orderByRaw('CASE WHEN reservations.status = ? THEN 0 ELSE 1 END', [ReservationStatus::Pending->value]);
+        }
         $this->sort($query, $filters);
         $reservations = $query->paginate(15)->withQueryString();
         $missingDocuments = $this->service->missingDocumentMap($reservations->getCollection());
         $compliance = array_map(fn (array $titles) => $titles === [], $missingDocuments);
         $activeFilters = filled($filters['status'] ?? null) || filled($filters['q'] ?? null) || filled($filters['overdue'] ?? null);
 
-        return view('reservations.queue', compact('reservations', 'compliance', 'missingDocuments', 'filters', 'activeFilters'));
+        return view('reservations.queue', compact('reservations', 'compliance', 'missingDocuments', 'filters', 'activeFilters', 'queueCounts'));
     }
 
     public function approve(Request $request, Reservation $reservation): RedirectResponse
