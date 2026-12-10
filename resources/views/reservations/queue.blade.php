@@ -2,46 +2,34 @@
 <x-app-layout>
 
     @php
-        $pageReservations = $reservations->getCollection();
-
-        $pendingCount = $pageReservations->filter(
-            fn ($r) => $r->status === \App\Enums\ReservationStatus::Pending
-        )->count();
-
-        $approvedCount = $pageReservations->filter(
-            fn ($r) => $r->status === \App\Enums\ReservationStatus::Approved
-        )->count();
-
-        $checkedOutCount = $pageReservations->filter(
-            fn ($r) => $r->status === \App\Enums\ReservationStatus::CheckedOut
-        )->count();
-
-        $overdueCount = $pageReservations->filter(
-            fn ($r) => $r->isOverdue()
-        )->count();
+        $summaryFilters = array_intersect_key($filters, array_flip(['q', 'sort', 'direction']));
 
         $queueStats = [
             [
                 'label' => 'Pending requests',
-                'value' => $pendingCount,
+                'value' => $queueCounts['pending'],
+                'url' => route('reservations.queue', array_merge($summaryFilters, ['status' => 'pending'])),
                 'tone' => 'amber',
                 'icon' => 'M12 8v4l3 2 M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
             ],
             [
                 'label' => 'Approved bookings',
-                'value' => $approvedCount,
+                'value' => $queueCounts['approved'],
+                'url' => route('reservations.queue', array_merge($summaryFilters, ['status' => 'approved'])),
                 'tone' => 'emerald',
                 'icon' => 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M8 12l3 3 5-6',
             ],
             [
                 'label' => 'Checked out',
-                'value' => $checkedOutCount,
+                'value' => $queueCounts['checked_out'],
+                'url' => route('reservations.queue', array_merge($summaryFilters, ['status' => 'checked_out'])),
                 'tone' => 'blue',
                 'icon' => 'M12 3 3 8l9 5 9-5-9-5z M3 8v8l9 5 9-5V8 M12 13v8',
             ],
             [
                 'label' => 'Overdue returns',
-                'value' => $overdueCount,
+                'value' => $queueCounts['overdue'],
+                'url' => route('reservations.queue', array_merge($summaryFilters, ['overdue' => 1])),
                 'tone' => 'rose',
                 'icon' => 'M12 3 2 21h20L12 3z M12 9v4 M12 17h.01',
             ],
@@ -119,7 +107,7 @@
 
                     <p class="mt-1 text-sm text-slate-600">
 
-                        Reservation activity on the current results page.
+                        Open reservation activity across your assigned lab.
 
                     </p>
 
@@ -137,8 +125,11 @@
 
                 @foreach ($queueStats as $stat)
 
-                    <x-card class="queue-stat-card"
-                            data-tone="{{ $stat['tone'] }}">
+                    <a href="{{ $stat['url'] }}"
+                       class="group block cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+
+                        <x-card class="queue-stat-card transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:shadow-md"
+                                data-tone="{{ $stat['tone'] }}">
 
                         <div class="flex items-start justify-between gap-3">
 
@@ -178,13 +169,34 @@
 
                         </div>
 
-                        <p class="mt-3 text-xs text-slate-600">
+                        <p class="mt-3 flex items-center justify-between gap-2 text-xs">
 
-                            On this page
+                            <span class="text-slate-600">In your lab</span>
+
+                            <span class="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-semibold text-blue-900 group-hover:bg-blue-100">
+
+                                View queue
+
+                                <svg class="h-3.5 w-3.5"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M5 12h14 M13 6l6 6-6 6"/>
+
+                                </svg>
+
+                            </span>
 
                         </p>
 
-                    </x-card>
+                        </x-card>
+
+                    </a>
 
                 @endforeach
 

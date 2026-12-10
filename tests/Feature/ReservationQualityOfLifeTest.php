@@ -76,6 +76,78 @@ class ReservationQualityOfLifeTest extends TestCase
             ->assertSee('Overdue')->assertSee('Showing 1–1 of 1')->assertSee('value="find@example"', false);
     }
 
+    public function test_queue_summary_counts_are_lab_wide_and_independent_of_the_current_page(): void
+    {
+        [$manager, $item] = $this->fixture('lab_manager');
+        $borrower = User::factory()->student()->create();
+
+        Reservation::factory()->count(2)->for($item)->for($borrower, 'user')->create();
+        Reservation::factory()->count(16)->for($item)->for($borrower, 'user')->approved()->create();
+        Reservation::factory()->for($item)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => now()->subHours(4),
+            'ends_at' => now()->subHours(2),
+        ]);
+        Reservation::factory()->for($item)->for($borrower, 'user')->activeCheckout()->create();
+
+        $otherLabItem = Equipment::factory()->create();
+        Reservation::factory()->for($otherLabItem)->for($borrower, 'user')->create();
+        Reservation::factory()->for($otherLabItem)->for($borrower, 'user')->checkedOut()->create([
+            'starts_at' => now()->subHours(4),
+            'ends_at' => now()->subHours(2),
+        ]);
+
+        $expectedCounts = ['pending' => 2, 'approved' => 16, 'checked_out' => 2, 'overdue' => 1];
+        $this->actingAs($manager)->get(route('reservations.queue', ['page' => 1]))->assertOk()
+            ->assertViewHas('queueCounts', fn ($counts) => $counts === $expectedCounts);
+        $this->get(route('reservations.queue', ['page' => 2]))->assertOk()
+            ->assertViewHas('queueCounts', fn ($counts) => $counts === $expectedCounts);
+    }
+
+    public function test_queue_summary_cards_link_to_status_filters_preserving_only_compatible_filters(): void
+    {
+        [$manager] = $this->fixture('lab_manager');
+        $filters = ['q' => 'Find Borrower', 'sort' => 'ends_at', 'direction' => 'desc'];
+        $response = $this->actingAs($manager)->get(route('reservations.queue', $filters + [
+            'status' => 'checked_out',
+            'overdue' => 1,
+            'page' => 3,
+        ]))->assertOk();
+
+        $urls = [
+            'pending' => route('reservations.queue', array_merge($filters, ['status' => 'pending'])),
+            'approved' => route('reservations.queue', array_merge($filters, ['status' => 'approved'])),
+            'checked_out' => route('reservations.queue', array_merge($filters, ['status' => 'checked_out'])),
+            'overdue' => route('reservations.queue', array_merge($filters, ['overdue' => 1])),
+        ];
+        $response->assertSeeInOrder(
+            array_map(fn ($url) => 'href="'.e($url).'"', array_values($urls)),
+            false,
+        );
+    }
+
+    public function test_queue_shows_pending_first_by_default_and_preserves_explicit_sorting(): void
+    {
+        [$manager, $item] = $this->fixture('lab_manager');
+        $borrower = User::factory()->student()->create();
+        $earliestApproved = null;
+        for ($day = 1; $day <= 16; $day++) {
+            $approved = Reservation::factory()->for($item)->for($borrower, 'user')->approved()->create([
+                'starts_at' => now()->addDays($day),
+                'ends_at' => now()->addDays($day)->addHour(),
+            ]);
+            $earliestApproved ??= $approved;
+        }
+        $pending = Reservation::factory()->for($item)->for($borrower, 'user')->create([
+            'starts_at' => now()->addDays(30),
+            'ends_at' => now()->addDays(30)->addHour(),
+        ]);
+
+        $this->actingAs($manager)->get(route('reservations.queue'))->assertOk()
+            ->assertViewHas('reservations', fn ($rows) => $rows->first()->id === $pending->id);
+        $this->get(route('reservations.queue', ['sort' => 'starts_at', 'direction' => 'asc']))->assertOk()
+            ->assertViewHas('reservations', fn ($rows) => $rows->first()->id === $earliestApproved->id);
+    }
+
     public function test_invalid_filter_and_sort_values_are_ignored_instead_of_breaking_the_page(): void
     {
         [$student, $item] = $this->fixture();
